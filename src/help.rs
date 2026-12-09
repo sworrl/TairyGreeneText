@@ -1,4 +1,4 @@
-use crate::color::{colorize_line, ColorMode};
+use crate::color::{colorize_line, theme_osc_colors, ColorMode};
 use crate::themes::{find_theme, random_theme, ThemeCategory, CODENAME, THEMES, VERSION};
 
 const FLAG_ART: &[&str] = &[
@@ -69,7 +69,7 @@ pub fn render_help() -> String {
          \x20   -m, -mode, --mode MODE        Colorize per char (default), word, or line\n\
          \x20   -a, -all, --all               Show examples of all themes (--core, --projects, --states)\n\
          \x20   -l, -list, --list             Print theme names (--core, --projects, --states)\n\
-         \x20   --shell-init <bash|zsh>       Print PS1 prompt init snippet for bash or zsh\n\
+         \x20   --shell-init <bash|zsh|reset> Print prompt & OSC color init snippet\n\
          \x20   -TGTify, --tgtify CMD         Run a script or command and colorize stdout/stderr\n\
          \x20   -infect, --infect FILE        Replace tgt_placeholder(\"text\", \"theme\") in FILE\n\
          \x20   -disinfect, --disinfect FILE  Strip ANSI color codes from FILE\n\
@@ -168,20 +168,28 @@ pub fn render_shell_init(shell: &str, theme: &crate::themes::Theme) -> Result<St
     let c1 = c.get(1).copied().unwrap_or(c0);
     let c2 = c.get(2).copied().unwrap_or(c1);
     let c3 = c.get(3).copied().unwrap_or(c0);
+    let (fg, bg, cur) = theme_osc_colors(c);
 
     match shell.trim().to_ascii_lowercase().as_str() {
         "bash" => Ok(format!(
             "# Tairy Greene Text prompt theme: {}\n\
-             export PS1=\"\\[\\e[38;5;{c0}m\\]\\u\\[\\e[38;5;{c1}m\\]@\\h:\\[\\e[38;5;{c2}m\\]\\w\\[\\e[38;5;{c3}m\\]\\$ \\[\\e[0m\\]\"\n",
+             export PS1=\"\\[\\e[38;5;{c0}m\\]\\u\\[\\e[38;5;{c1}m\\]@\\h:\\[\\e[38;5;{c2}m\\]\\w\\[\\e[38;5;{c3}m\\]\\$ \\[\\e[0m\\]\"\n\
+             [ -t 1 ] && printf '\\e]10;{fg}\\e\\\\\\e]11;{bg}\\e\\\\\\e]12;{cur}\\e\\\\'\n",
             theme.name
         )),
         "zsh" => Ok(format!(
             "# Tairy Greene Text prompt theme: {}\n\
-             export PROMPT=\"%F{{{c0}}}%n%F{{{c1}}}@%m:%F{{{c2}}}%~%F{{{c3}}}%# %f\"\n",
+             export PROMPT=\"%F{{{c0}}}%n%F{{{c1}}}@%m:%F{{{c2}}}%~%F{{{c3}}}%# %f\"\n\
+             [ -t 1 ] && printf '\\e]10;{fg}\\e\\\\\\e]11;{bg}\\e\\\\\\e]12;{cur}\\e\\\\'\n",
             theme.name
         )),
+        "reset" => Ok(
+            "# Reset Tairy Greene Text terminal OSC colors\n\
+             [ -t 1 ] && printf '\\e]110\\e\\\\\\e]111\\e\\\\\\e]112\\e\\\\'\n"
+                .to_string(),
+        ),
         other => Err(format!(
-            "Unsupported shell '{other}' for --shell-init. Expected 'bash' or 'zsh'."
+            "Unsupported shell '{other}' for --shell-init. Expected 'bash', 'zsh', or 'reset'."
         )),
     }
 }

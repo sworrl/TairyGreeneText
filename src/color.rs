@@ -118,6 +118,64 @@ fn find_sgr_end(bytes: &[u8], start: usize) -> Option<usize> {
     None
 }
 
+pub fn xterm256_to_rgb(code: u8) -> (u8, u8, u8) {
+    const BASIC: [(u8, u8, u8); 16] = [
+        (0, 0, 0),
+        (128, 0, 0),
+        (0, 128, 0),
+        (128, 128, 0),
+        (0, 0, 128),
+        (128, 0, 128),
+        (0, 128, 128),
+        (192, 192, 192),
+        (128, 128, 128),
+        (255, 0, 0),
+        (0, 255, 0),
+        (255, 255, 0),
+        (0, 0, 255),
+        (255, 0, 255),
+        (0, 255, 255),
+        (255, 255, 255),
+    ];
+    if code < 16 {
+        return BASIC[code as usize];
+    }
+    if code < 232 {
+        let n = code - 16;
+        const LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
+        return (
+            LEVELS[(n / 36) as usize],
+            LEVELS[((n / 6) % 6) as usize],
+            LEVELS[(n % 6) as usize],
+        );
+    }
+    let v = 8 + (code - 232) * 10;
+    (v, v, v)
+}
+
+pub fn theme_osc_colors(colors: &[u8]) -> (String, String, String) {
+    let c0 = xterm256_to_rgb(colors.first().copied().unwrap_or(231));
+    let c1 = xterm256_to_rgb(colors.get(1).copied().unwrap_or_else(|| colors.first().copied().unwrap_or(231)));
+
+    let avg_r = (c0.0 as f64 + c1.0 as f64) / 2.0;
+    let avg_g = (c0.1 as f64 + c1.1 as f64) / 2.0;
+    let avg_b = (c0.2 as f64 + c1.2 as f64) / 2.0;
+
+    let fg_r = (0.38 * avg_r + 0.62 * 242.0).round().clamp(0.0, 255.0) as u8;
+    let fg_g = (0.38 * avg_g + 0.62 * 244.0).round().clamp(0.0, 255.0) as u8;
+    let fg_b = (0.38 * avg_b + 0.62 * 248.0).round().clamp(0.0, 255.0) as u8;
+
+    let bg_r = (8.0 + 0.09 * c0.0 as f64).round().clamp(0.0, 255.0) as u8;
+    let bg_g = (8.0 + 0.09 * c0.1 as f64).round().clamp(0.0, 255.0) as u8;
+    let bg_b = (10.0 + 0.09 * c0.2 as f64).round().clamp(0.0, 255.0) as u8;
+
+    (
+        format!("#{fg_r:02x}{fg_g:02x}{fg_b:02x}"),
+        format!("#{bg_r:02x}{bg_g:02x}{bg_b:02x}"),
+        format!("#{:02x}{:02x}{:02x}", c0.0, c0.1, c0.2),
+    )
+}
+
 #[cfg(windows)]
 pub fn enable_virtual_terminal() {
     const STD_OUTPUT_HANDLE: u32 = (-11i32) as u32;
@@ -174,5 +232,25 @@ mod tests {
     fn strip_handles_escaped_and_real_codes() {
         let raw = "\x1b[38;5;196mHi\x1b[0m \\x1b[38;5;46mThere\\x1b[0m \\033[38;5;21m!\x1b[0m\\033[0m";
         assert_eq!(strip_ansi(raw), "Hi There !");
+    }
+
+    #[test]
+    fn osc_colors_keep_safe_luminance_across_all_themes() {
+        fn parse_lum(hex: &str) -> f64 {
+            let r = u8::from_str_radix(&hex[1..3], 16).unwrap() as f64;
+            let g = u8::from_str_radix(&hex[3..5], 16).unwrap() as f64;
+            let b = u8::from_str_radix(&hex[5..7], 16).unwrap() as f64;
+            0.2126 * r + 0.7152 * g + 0.0722 * b
+        }
+        for t in crate::themes::THEMES {
+            let (fg, bg, cur) = theme_osc_colors(t.colors);
+            assert_eq!(fg.len(), 7);
+            assert_eq!(bg.len(), 7);
+            assert_eq!(cur.len(), 7);
+            let fg_lum = parse_lum(&fg);
+            let bg_lum = parse_lum(&bg);
+            assert!(fg_lum >= 165.0, "fg lum {} too dark for {}", fg_lum, t.name);
+            assert!(bg_lum <= 38.0, "bg lum {} too bright for {}", bg_lum, t.name);
+        }
     }
 }

@@ -7,6 +7,8 @@ $script:Rng = [System.Random]::new()
 $script:OriginalPrompt = $null
 $script:OriginalPSReadLineColors = $null
 $script:OriginalPSStyle = $null
+$script:OriginalPSStyleExtensions = $null
+$script:AppliedTerminalColors = $false
 $script:ActivePromptTheme = $null
 $script:ActivePromptMode = 'Char'
 
@@ -232,10 +234,11 @@ function script:Get-TgtConfigPath {
 function script:Read-TgtPromptConfig {
     $cfgPath = Get-TgtConfigPath
     $defaults = [PSCustomObject]@{
-        theme      = 'tairy greene'
-        mode       = 'Char'
-        psReadLine = $true
-        psStyle    = $true
+        theme          = 'tairy greene'
+        mode           = 'Char'
+        psReadLine     = $true
+        psStyle        = $true
+        terminalColors = $true
     }
     if (-not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) {
         return $defaults
@@ -255,6 +258,9 @@ function script:Read-TgtPromptConfig {
         if ($null -ne $parsed.PSObject.Properties['psStyle']) {
             $defaults.psStyle = [bool]$parsed.psStyle
         }
+        if ($null -ne $parsed.PSObject.Properties['terminalColors']) {
+            $defaults.terminalColors = [bool]$parsed.terminalColors
+        }
     } catch {
         # Fallback to defaults if config JSON is unreadable
     }
@@ -266,7 +272,8 @@ function script:Write-TgtPromptConfig {
         [string]$ThemeName,
         [string]$Mode = 'Char',
         [bool]$UsePSReadLine = $true,
-        [bool]$UsePSStyle = $true
+        [bool]$UsePSStyle = $true,
+        [bool]$UseTerminalColors = $true
     )
     $cfgPath = Get-TgtConfigPath
     $dir = Split-Path -Parent $cfgPath
@@ -274,13 +281,93 @@ function script:Write-TgtPromptConfig {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
     $obj = [ordered]@{
-        theme      = $ThemeName
-        mode       = $Mode
-        psReadLine = $UsePSReadLine
-        psStyle    = $UsePSStyle
+        theme          = $ThemeName
+        mode           = $Mode
+        psReadLine     = $UsePSReadLine
+        psStyle        = $UsePSStyle
+        terminalColors = $UseTerminalColors
     }
     $json = ($obj | ConvertTo-Json -Depth 2) + "`n"
     [System.IO.File]::WriteAllText($cfgPath, $json, [System.Text.Encoding]::UTF8)
+}
+
+function script:ConvertFrom-Xterm256ToRgb {
+    param([int]$Code)
+    $basic = @(
+        @(0, 0, 0), @(128, 0, 0), @(0, 128, 0), @(128, 128, 0),
+        @(0, 0, 128), @(128, 0, 128), @(0, 128, 128), @(192, 192, 192),
+        @(128, 128, 128), @(255, 0, 0), @(0, 255, 0), @(255, 255, 0),
+        @(0, 0, 255), @(255, 0, 255), @(0, 255, 255), @(255, 255, 255)
+    )
+    if ($Code -lt 16) {
+        return $basic[[Math]::Max(0, $Code)]
+    }
+    if ($Code -lt 232) {
+        $n = $Code - 16
+        $levels = @(0, 95, 135, 175, 215, 255)
+        $r = $levels[[int][Math]::Floor($n / 36)]
+        $g = $levels[[int][Math]::Floor($n / 6) % 6]
+        $b = $levels[$n % 6]
+        return @($r, $g, $b)
+    }
+    $v = 8 + ($Code - 232) * 10
+    return @($v, $v, $v)
+}
+
+function script:Get-TgtTerminalPalette {
+    param([psobject]$ThemeObj)
+    $c = $ThemeObj.Colors
+    $c0 = ConvertFrom-Xterm256ToRgb $c[0]
+    $c1Idx = if ($c.Count -gt 1) { $c[1] } else { $c[0] }
+    $c1 = ConvertFrom-Xterm256ToRgb $c1Idx
+
+    $avgR = ($c0[0] + $c1[0]) / 2.0
+    $avgG = ($c0[1] + $c1[1]) / 2.0
+    $avgB = ($c0[2] + $c1[2]) / 2.0
+
+    $fgR = [Math]::Min(255, [Math]::Max(0, [int][Math]::Round(0.38 * $avgR + 0.62 * 242)))
+    $fgG = [Math]::Min(255, [Math]::Max(0, [int][Math]::Round(0.38 * $avgG + 0.62 * 244)))
+    $fgB = [Math]::Min(255, [Math]::Max(0, [int][Math]::Round(0.38 * $avgB + 0.62 * 248)))
+    $fgHex = ('#{0:x2}{1:x2}{2:x2}' -f $fgR, $fgG, $fgB)
+
+    $bgR = [Math]::Min(255, [Math]::Max(0, [int][Math]::Round(8 + 0.09 * $c0[0])))
+    $bgG = [Math]::Min(255, [Math]::Max(0, [int][Math]::Round(8 + 0.09 * $c0[1])))
+    $bgB = [Math]::Min(255, [Math]::Max(0, [int][Math]::Round(10 + 0.09 * $c0[2])))
+    $bgHex = ('#{0:x2}{1:x2}{2:x2}' -f $bgR, $bgG, $bgB)
+
+    $curHex = ('#{0:x2}{1:x2}{2:x2}' -f $c0[0], $c0[1], $c0[2])
+    $st = "$script:Esc\"
+    $applySeq = "$script:Esc]10;$fgHex$st$script:Esc]11;$bgHex$st$script:Esc]12;$curHex$st"
+    $resetSeq = "$script:Esc]110$st$script:Esc]111$st$script:Esc]112$st"
+
+    return [PSCustomObject]@{
+        Foreground    = $fgHex
+        Background    = $bgHex
+        Cursor        = $curHex
+        ApplySequence = $applySeq
+        ResetSequence = $resetSeq
+    }
+}
+
+function script:Apply-TgtTerminalColors {
+    param([psobject]$ThemeObj)
+    if ([Console]::IsOutputRedirected) {
+        return
+    }
+    $pal = Get-TgtTerminalPalette -ThemeObj $ThemeObj
+    [Console]::Write($pal.ApplySequence)
+    $script:AppliedTerminalColors = $true
+}
+
+function script:Reset-TgtTerminalColors {
+    if ([Console]::IsOutputRedirected) {
+        return
+    }
+    if ($script:AppliedTerminalColors) {
+        $st = "$script:Esc\"
+        [Console]::Write("$script:Esc]110$st$script:Esc]111$st$script:Esc]112$st")
+        $script:AppliedTerminalColors = $false
+    }
 }
 
 function script:Apply-TgtPSReadLineColors {
@@ -365,6 +452,13 @@ function script:Apply-TgtPSStyle {
             Executable   = $ps.FileInfo.Executable
         }
     }
+    if ($null -eq $script:OriginalPSStyleExtensions) {
+        $extOrig = @{}
+        foreach ($k in @($ps.FileInfo.Extension.Keys)) {
+            $extOrig[$k] = $ps.FileInfo.Extension[$k]
+        }
+        $script:OriginalPSStyleExtensions = $extOrig
+    }
 
     $c = $ThemeObj.Colors
     $ps.Formatting.TableHeader  = "$script:Esc[38;5;$($c[0 % $c.Count])m"
@@ -375,6 +469,22 @@ function script:Apply-TgtPSStyle {
     $ps.FileInfo.Directory      = "$script:Esc[38;5;$($c[1 % $c.Count])m"
     $ps.FileInfo.SymbolicLink   = "$script:Esc[38;5;$($c[2 % $c.Count])m"
     $ps.FileInfo.Executable     = "$script:Esc[38;5;$($c[3 % $c.Count])m"
+
+    $extGroups = @(
+        @('.ps1', '.psm1', '.psd1', '.bat', '.cmd', '.sh', '.exe', '.msi', '.com', '.vbs'),
+        @('.dll', '.sys', '.ocx', '.so', '.dylib', '.lib', '.a', '.o', '.pdb', '.bin', '.wasm'),
+        @('.rs', '.go', '.py', '.js', '.ts', '.tsx', '.jsx', '.c', '.cpp', '.h', '.hpp', '.cs', '.java', '.rb', '.php', '.lua', '.sql', '.css', '.html'),
+        @('.json', '.yaml', '.yml', '.toml', '.xml', '.ini', '.cfg', '.conf', '.env', '.csv', '.dtd', '.reg', '.inf'),
+        @('.md', '.txt', '.log', '.rst', '.pdf', '.rtf'),
+        @('.zip', '.7z', '.tar', '.gz', '.tgz', '.bz2', '.xz', '.rar', '.cab', '.iso', '.nupkg', '.whl'),
+        @('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico', '.mp3', '.wav', '.flac', '.mp4', '.mkv', '.webm')
+    )
+    for ($g = 0; $g -lt $extGroups.Count; $g++) {
+        $seq = "$script:Esc[38;5;$($c[$g % $c.Count])m"
+        foreach ($ext in $extGroups[$g]) {
+            $ps.FileInfo.Extension[$ext] = $seq
+        }
+    }
 }
 
 function Set-TairyGreeneTheme {
@@ -394,6 +504,9 @@ function Set-TairyGreeneTheme {
         [switch]$NoPSStyle,
 
         [Parameter()]
+        [switch]$NoTerminalColors,
+
+        [Parameter()]
         [switch]$NoPersist,
 
         [Parameter()]
@@ -406,6 +519,7 @@ function Set-TairyGreeneTheme {
     $resolvedMode = if ($PSBoundParameters.ContainsKey('Mode')) { $Mode } else { $saved.mode }
     $usePSRL = if ($NoPSReadLine) { $false } else { $saved.psReadLine }
     $usePSStyle = if ($NoPSStyle) { $false } else { $saved.psStyle }
+    $useTermColors = if ($NoTerminalColors) { $false } else { $saved.terminalColors }
 
     $isRandom = ((ConvertTo-NormalizedThemeName $requested) -eq 'random')
     $themeObj = if ($isRandom) { Resolve-TgtTheme '' } else { Resolve-TgtTheme $requested }
@@ -457,9 +571,12 @@ function Set-TairyGreeneTheme {
     if ($usePSStyle) {
         Apply-TgtPSStyle -ThemeObj $themeObj
     }
+    if ($useTermColors) {
+        Apply-TgtTerminalColors -ThemeObj $themeObj
+    }
 
     if (-not $NoPersist) {
-        Write-TgtPromptConfig -ThemeName $persistName -Mode $resolvedMode -UsePSReadLine $usePSRL -UsePSStyle $usePSStyle
+        Write-TgtPromptConfig -ThemeName $persistName -Mode $resolvedMode -UsePSReadLine $usePSRL -UsePSStyle $usePSStyle -UseTerminalColors $useTermColors
     }
 
     if (-not $Quiet) {
@@ -506,9 +623,16 @@ function Reset-TairyGreeneTheme {
             $ps.FileInfo.Directory      = $script:OriginalPSStyle.Directory
             $ps.FileInfo.SymbolicLink   = $script:OriginalPSStyle.SymbolicLink
             $ps.FileInfo.Executable     = $script:OriginalPSStyle.Executable
+            if ($null -ne $script:OriginalPSStyleExtensions) {
+                $ps.FileInfo.Extension.Clear()
+                foreach ($entry in $script:OriginalPSStyleExtensions.GetEnumerator()) {
+                    $ps.FileInfo.Extension[$entry.Key] = $entry.Value
+                }
+            }
         }
     }
 
+    Reset-TgtTerminalColors
     $script:ActivePromptTheme = $null
 
     if (-not $NoPersist) {
@@ -1046,7 +1170,7 @@ function Install-TairyGreeneText {
         if ($PSBoundParameters.ContainsKey('DefaultTheme') -or -not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) {
             $isRandom = ((ConvertTo-NormalizedThemeName $DefaultTheme) -eq 'random')
             $persistName = if ($isRandom) { 'random' } else { (Resolve-TgtTheme $DefaultTheme).Name }
-            Write-TgtPromptConfig -ThemeName $persistName -Mode 'Char' -UsePSReadLine $true -UsePSStyle $true
+            Write-TgtPromptConfig -ThemeName $persistName -Mode 'Char' -UsePSReadLine $true -UsePSStyle $true -UseTerminalColors $true
         }
     }
 }
@@ -1199,6 +1323,9 @@ function Write-TairyGreeneText {
         [switch]$Quiet,
 
         [Parameter()]
+        [switch]$NoTerminalColors,
+
+        [Parameter()]
         [switch]$Uninstall,
 
         [Parameter()]
@@ -1237,9 +1364,9 @@ function Write-TairyGreeneText {
         }
         if ($PSBoundParameters.ContainsKey('Prompt')) {
             if ($PSBoundParameters.ContainsKey('Mode')) {
-                Set-TairyGreeneTheme -Theme $Prompt -Mode $Mode -Quiet:$Quiet
+                Set-TairyGreeneTheme -Theme $Prompt -Mode $Mode -Quiet:$Quiet -NoTerminalColors:$NoTerminalColors
             } else {
-                Set-TairyGreeneTheme -Theme $Prompt -Quiet:$Quiet
+                Set-TairyGreeneTheme -Theme $Prompt -Quiet:$Quiet -NoTerminalColors:$NoTerminalColors
             }
             $script:TgtHandledAction = $true
             return

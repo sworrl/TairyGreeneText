@@ -40,6 +40,17 @@ fn shell_init_emits_ps1() {
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("export PS1="));
     assert!(s.contains("hatsune miku"));
+    assert!(s.contains("\\e]10;#"));
+    assert!(s.contains("\\e]11;#"));
+    assert!(s.contains("\\e]12;#"));
+
+    let rst = Command::new(bin_path())
+        .args(["--shell-init", "reset"])
+        .output()
+        .unwrap();
+    assert!(rst.status.success());
+    let rs = String::from_utf8_lossy(&rst.stdout);
+    assert!(rs.contains("\\e]110"));
 }
 
 #[test]

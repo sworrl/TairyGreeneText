@@ -117,7 +117,41 @@ try {
 
     if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne (Get-Variable -Name PSStyle -ErrorAction SilentlyContinue)) {
         Assert-True ($PSStyle.Formatting.TableHeader -eq "$esc[38;5;196m") 'PS7 PSStyle TableHeader not themed'
+        Assert-True ($PSStyle.FileInfo.Extension['.dll'] -eq "$esc[38;5;202m") ("PS7 FileInfo .dll not themed: {0}" -f $PSStyle.FileInfo.Extension['.dll'])
+        Assert-True ($PSStyle.FileInfo.Extension['.ps1'] -eq "$esc[38;5;196m") 'PS7 FileInfo .ps1 not themed'
+        Assert-True ($PSStyle.FileInfo.Extension['.json'] -eq "$esc[38;5;214m") 'PS7 FileInfo .json not themed'
     }
+
+    $oscErrors = @(& (Get-Module TairyGreeneText) {
+        $errs = @()
+        foreach ($th in $script:Themes) {
+            $pal = Get-TgtTerminalPalette -ThemeObj $th
+            if ($pal.Foreground -notmatch '^#[0-9a-f]{6}$' -or $pal.Background -notmatch '^#[0-9a-f]{6}$' -or $pal.Cursor -notmatch '^#[0-9a-f]{6}$') {
+                $errs += "Invalid hex on $($th.Name)"
+                continue
+            }
+            $fr = [Convert]::ToInt32($pal.Foreground.Substring(1, 2), 16)
+            $fg = [Convert]::ToInt32($pal.Foreground.Substring(3, 2), 16)
+            $fb = [Convert]::ToInt32($pal.Foreground.Substring(5, 2), 16)
+            $flum = 0.2126 * $fr + 0.7152 * $fg + 0.0722 * $fb
+            if ($flum -lt 165) { $errs += "FG too dark ($flum) on $($th.Name)" }
+
+            $br = [Convert]::ToInt32($pal.Background.Substring(1, 2), 16)
+            $bg = [Convert]::ToInt32($pal.Background.Substring(3, 2), 16)
+            $bb = [Convert]::ToInt32($pal.Background.Substring(5, 2), 16)
+            $blum = 0.2126 * $br + 0.7152 * $bg + 0.0722 * $bb
+            if ($blum -gt 38) { $errs += "BG too bright ($blum) on $($th.Name)" }
+
+            if (-not ($pal.ApplySequence.Contains(']10;#') -and $pal.ApplySequence.Contains(']11;#') -and $pal.ApplySequence.Contains(']12;#'))) {
+                $errs += "ApplySequence missing OSC codes on $($th.Name)"
+            }
+            if (-not ($pal.ResetSequence.Contains(']110') -and $pal.ResetSequence.Contains(']111') -and $pal.ResetSequence.Contains(']112'))) {
+                $errs += "ResetSequence missing OSC reset codes on $($th.Name)"
+            }
+        }
+        return $errs
+    })
+    Assert-True ($oscErrors.Count -eq 0) ("OSC palette errors: {0}" -f ($oscErrors -join '; '))
 
     $null = tgt -Use 'corset obsidian'
     $cfgJson = [System.IO.File]::ReadAllText($env:TGT_CONFIG_PATH, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
@@ -135,6 +169,9 @@ try {
     Assert-True (-not (Test-Path -LiteralPath $env:TGT_CONFIG_PATH)) 'ResetPrompt did not remove temp config'
     $restoredPrompt = & (Get-Command prompt)
     Assert-True ($restoredPrompt -notmatch [regex]::Escape("$esc[38;5;")) 'ResetPrompt left ANSI escape in prompt'
+    if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne (Get-Variable -Name PSStyle -ErrorAction SilentlyContinue)) {
+        Assert-True (-not $PSStyle.FileInfo.Extension.ContainsKey('.dll')) 'ResetPrompt did not restore PS7 FileInfo .dll extension'
+    }
 
     $comp1 = @(TabExpansion2 -inputScript 'tgt -Prompt tairy' -cursorColumn 17).CompletionMatches | ForEach-Object { $_.CompletionText }
     Assert-True ($comp1 -contains "'tairy greene'") 'TabExpansion2 missing tairy greene on -Prompt'

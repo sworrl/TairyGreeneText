@@ -29,7 +29,7 @@ tgt -Browse
 tgt -ResetPrompt
 ```
 
-`-EnablePrompt` adds a profile block to `$PROFILE` that themes your `PS ...>` prompt, `PSReadLine` typing/syntax colors, and PowerShell 7 `$PSStyle` output on startup.
+`-EnablePrompt` adds a profile block to `$PROFILE` that themes your `PS ...>` prompt, `PSReadLine` typing/syntax colors, PowerShell 7 `$PSStyle` output (including `$PSStyle.FileInfo.Extension` file types like `.dll`, `.ps1`, `.rs`, `.json`), and terminal foreground/background/cursor via OSC 10/11/12 (pass `-NoTerminalColors` if you want to keep your stock terminal background/foreground).
 
 Exported PowerShell commands:
 
