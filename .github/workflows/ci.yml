@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  rust-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo test
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo build --release
+      - name: Smoke test Linux binary
+        run: |
+          ./target/release/tgt --version
+          echo "Hello Linux CI" | ./target/release/tgt -theme "Tairy Greene"
+          ./target/release/tgt -list | wc -l
+
+  rust-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: cargo build --release
+      - name: Smoke test Windows binary
+        shell: pwsh
+        run: |
+          .\target\release\tgt.exe --version
+          "Hello Windows CI" | .\target\release\tgt.exe -theme fire
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify themes.json sync
+        shell: pwsh
+        run: |
+          $a = [System.IO.File]::ReadAllBytes("themes/themes.json")
+          $b = [System.IO.File]::ReadAllBytes("powershell/TairyGreeneText/themes.json")
+          if ($a.Length -ne $b.Length) { throw "themes.json mismatch" }
+          for ($i = 0; $i -lt $a.Length; $i++) {
+            if ($a[$i] -ne $b[$i]) { throw "themes.json byte mismatch at $i" }
+          }
+      - name: Test Windows PowerShell 5.1
+        shell: powershell
+        run: .\powershell\test.ps1
+      - name: Test PowerShell 7
+        shell: pwsh
+        run: .\powershell\test.ps1

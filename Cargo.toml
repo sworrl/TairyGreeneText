@@ -1,0 +1,18 @@
+[package]
+name = "tairy-greene-text"
+version = "3.0.0"
+edition = "2021"
+description = "Tairy Greene Text (TGT) - terminal text colorizer with 103 themes"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/sworrl/TairyGreeneText"
+readme = "README.md"
+
+[[bin]]
+name = "tgt"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+codegen-units = 1

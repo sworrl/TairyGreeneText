@@ -1,0 +1,1400 @@
+{
+  "version": "3.0.0",
+  "codename": "Maximum Yelling!",
+  "themes": [
+    {
+      "name": "fire",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        196,
+        202,
+        208,
+        214,
+        220,
+        226,
+        232
+      ],
+      "sentence": "This text is on FIRE!"
+    },
+    {
+      "name": "ice",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        81,
+        87,
+        111,
+        117,
+        153,
+        159,
+        231
+      ],
+      "sentence": "Chillin' with this icy text."
+    },
+    {
+      "name": "earth",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        28,
+        34,
+        40,
+        100,
+        130,
+        136,
+        172
+      ],
+      "sentence": "Down to earth and colorful."
+    },
+    {
+      "name": "rainbow",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        196,
+        208,
+        226,
+        46,
+        21,
+        93,
+        99
+      ],
+      "sentence": "A spectrum of sensational colors!"
+    },
+    {
+      "name": "forest",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        22,
+        28,
+        34,
+        40,
+        46,
+        76,
+        118
+      ],
+      "sentence": "Lost in the colorful woods."
+    },
+    {
+      "name": "ocean",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        27,
+        33,
+        39,
+        63,
+        81,
+        86,
+        117
+      ],
+      "sentence": "Dive into a sea of colors."
+    },
+    {
+      "name": "seafoam",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        120,
+        87,
+        159,
+        153,
+        117,
+        231
+      ],
+      "sentence": "Light and bubbly colors."
+    },
+    {
+      "name": "usa",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        196,
+        15,
+        21,
+        197,
+        231,
+        199
+      ],
+      "sentence": "Red, white, and blue-tiful!"
+    },
+    {
+      "name": "easter",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        213,
+        195,
+        223,
+        111,
+        229,
+        217
+      ],
+      "sentence": "Egg-cellent colors for spring!"
+    },
+    {
+      "name": "fart",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        130,
+        106,
+        226,
+        101,
+        178,
+        136
+      ],
+      "sentence": "Smells like colorful text."
+    },
+    {
+      "name": "sprite",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        118,
+        15,
+        46,
+        121,
+        119,
+        229
+      ],
+      "sentence": "Crisp and refreshing colors."
+    },
+    {
+      "name": "pepsi",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        4,
+        15,
+        9,
+        15,
+        4,
+        9
+      ],
+      "sentence": "The choice of a new generation of colors."
+    },
+    {
+      "name": "windows 98",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        27,
+        33,
+        39,
+        45,
+        51,
+        57,
+        63
+      ],
+      "sentence": "Bringing back the colorful memories."
+    },
+    {
+      "name": "windows xp",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        27,
+        15,
+        46,
+        21,
+        81,
+        118,
+        39
+      ],
+      "sentence": "Blissfully colorful."
+    },
+    {
+      "name": "macos",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        15,
+        8,
+        7,
+        109,
+        15,
+        248,
+        109
+      ],
+      "sentence": "Think different... colors."
+    },
+    {
+      "name": "xbox",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        46,
+        15,
+        28,
+        46,
+        118,
+        76
+      ],
+      "sentence": "Unleash the colorful power."
+    },
+    {
+      "name": "playstation",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        4,
+        15,
+        6,
+        12,
+        4,
+        15,
+        6
+      ],
+      "sentence": "For the colorful players."
+    },
+    {
+      "name": "bigfoot",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        130,
+        22,
+        28,
+        59,
+        94,
+        130
+      ],
+      "sentence": "Legendarily colorful."
+    },
+    {
+      "name": "dankpods",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        46,
+        130,
+        106,
+        118,
+        46,
+        130
+      ],
+      "sentence": "These colors are pretty good, not gonna lie."
+    },
+    {
+      "name": "alien",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        78,
+        135,
+        85,
+        123,
+        78,
+        135
+      ],
+      "sentence": "Out of this world colors!"
+    },
+    {
+      "name": "mardi gras",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        93,
+        34,
+        226,
+        93,
+        34,
+        226
+      ],
+      "sentence": "Laissez les bons temps colorer!"
+    },
+    {
+      "name": "gunmetal",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        244,
+        240,
+        248,
+        244,
+        240,
+        248
+      ],
+      "sentence": "Solid and steely colors."
+    },
+    {
+      "name": "google",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        21,
+        196,
+        226,
+        46,
+        21,
+        196,
+        226
+      ],
+      "sentence": "Searching for the best colors."
+    },
+    {
+      "name": "gemini",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        105,
+        141,
+        183,
+        229,
+        39,
+        87,
+        123
+      ],
+      "sentence": "Dual-toned and dazzling."
+    },
+    {
+      "name": "sunset",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        208,
+        196,
+        93,
+        19,
+        202,
+        166,
+        124
+      ],
+      "sentence": "Painting the sky with these colors."
+    },
+    {
+      "name": "mint",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        120,
+        15,
+        120,
+        15,
+        118,
+        15
+      ],
+      "sentence": "Fresh and cool colors."
+    },
+    {
+      "name": "cyberpunk",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        51,
+        201,
+        226,
+        51,
+        201,
+        226
+      ],
+      "sentence": "High-tech and vibrant."
+    },
+    {
+      "name": "coffee",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        130,
+        230,
+        52,
+        130,
+        230,
+        52
+      ],
+      "sentence": "Brewing up some colorful text."
+    },
+    {
+      "name": "strawberry",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        196,
+        217,
+        28,
+        196,
+        217,
+        28
+      ],
+      "sentence": "Sweet and colorful."
+    },
+    {
+      "name": "lavender",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        219,
+        15,
+        219,
+        15,
+        201,
+        15
+      ],
+      "sentence": "Calming and aromatic colors."
+    },
+    {
+      "name": "neon",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        226,
+        207,
+        51,
+        226,
+        207,
+        51
+      ],
+      "sentence": "Bright and electrifying!"
+    },
+    {
+      "name": "autumnal",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        172,
+        208,
+        166,
+        202,
+        130,
+        136,
+        178
+      ],
+      "sentence": "The warm hues of falling leaves."
+    },
+    {
+      "name": "70s",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        130,
+        166,
+        214,
+        106,
+        136,
+        230,
+        178
+      ],
+      "sentence": "Groovy and colorful, man!"
+    },
+    {
+      "name": "80s",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        201,
+        51,
+        226,
+        118,
+        207,
+        15,
+        198
+      ],
+      "sentence": "Totally radical colors!"
+    },
+    {
+      "name": "90s",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        88,
+        91,
+        64,
+        103,
+        139,
+        15,
+        58
+      ],
+      "sentence": "Everything's all that and a bag of colorful chips!"
+    },
+    {
+      "name": "darkness",
+      "category": "core",
+      "dark": true,
+      "colors": [
+        8,
+        16,
+        238,
+        52,
+        244
+      ],
+      "sentence": "Embrace the absence of bright colors."
+    },
+    {
+      "name": "midnight",
+      "category": "core",
+      "dark": true,
+      "colors": [
+        17,
+        23,
+        29,
+        54,
+        60
+      ],
+      "sentence": "The deep hues of night."
+    },
+    {
+      "name": "shadow",
+      "category": "core",
+      "dark": true,
+      "colors": [
+        232,
+        238,
+        244,
+        250,
+        254
+      ],
+      "sentence": "Subtly shaded colors."
+    },
+    {
+      "name": "obsidian",
+      "category": "core",
+      "dark": true,
+      "colors": [
+        16,
+        23,
+        29,
+        52,
+        58
+      ],
+      "sentence": "Dark and glassy colors."
+    },
+    {
+      "name": "nightsky",
+      "category": "core",
+      "dark": true,
+      "colors": [
+        17,
+        54,
+        60,
+        96,
+        102
+      ],
+      "sentence": "A colorful canopy of stars."
+    },
+    {
+      "name": "deepsea",
+      "category": "core",
+      "dark": true,
+      "colors": [
+        16,
+        23,
+        29,
+        35,
+        39
+      ],
+      "sentence": "Mysteries in the colorful depths."
+    },
+    {
+      "name": "tairy greene",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        226,
+        190,
+        154,
+        118,
+        82,
+        46
+      ],
+      "sentence": "It's Tairy... and it's Yellowish-Greene... and colorful!"
+    },
+    {
+      "name": "beef floater",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        130,
+        196,
+        130,
+        196,
+        15
+      ],
+      "sentence": "Float on in a sea of color."
+    },
+    {
+      "name": "diarrhea times",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        106,
+        130,
+        106,
+        130,
+        226
+      ],
+      "sentence": "Runny with color."
+    },
+    {
+      "name": "pills",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        15,
+        220,
+        15,
+        220,
+        196
+      ],
+      "sentence": "A colorful dose of text."
+    },
+    {
+      "name": "wet asphalt",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        8,
+        236,
+        244
+      ],
+      "sentence": "The shimmering colors of the street."
+    },
+    {
+      "name": "tv static",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        255,
+        231,
+        255,
+        231,
+        255
+      ],
+      "sentence": "A colorful buzz of nothing."
+    },
+    {
+      "name": "grape soda",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        93,
+        141,
+        93,
+        141
+      ],
+      "sentence": "Sweet and purple-licious colors."
+    },
+    {
+      "name": "lime jello",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        118,
+        154,
+        118,
+        154
+      ],
+      "sentence": "Wiggly and colorful!"
+    },
+    {
+      "name": "blue raspberry",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        27,
+        69,
+        117
+      ],
+      "sentence": "A blast of blue color!"
+    },
+    {
+      "name": "cotton candy",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        219,
+        213,
+        195
+      ],
+      "sentence": "Sweet and fluffy colors."
+    },
+    {
+      "name": "circuit board",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        28,
+        46,
+        118
+      ],
+      "sentence": "Electrifyingly colorful connections."
+    },
+    {
+      "name": "toxic waste",
+      "category": "core",
+      "dark": false,
+      "colors": [
+        118,
+        46,
+        118
+      ],
+      "sentence": "Dangerously colorful!"
+    },
+    {
+      "name": "Alabama",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        160,
+        161,
+        231,
+        249,
+        255
+      ],
+      "sentence": "We Dare Defend Our Rights"
+    },
+    {
+      "name": "Alaska",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        33,
+        39,
+        231,
+        226,
+        178
+      ],
+      "sentence": "North to the Future"
+    },
+    {
+      "name": "Arizona",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        202,
+        255,
+        214,
+        22
+      ],
+      "sentence": "Ditat Deus (God Enriches)"
+    },
+    {
+      "name": "Arkansas",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        203,
+        231,
+        249,
+        255
+      ],
+      "sentence": "Regnat Populus (The People Rule)"
+    },
+    {
+      "name": "California",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        255,
+        249,
+        196,
+        226,
+        178
+      ],
+      "sentence": "Eureka (I Have Found It)"
+    },
+    {
+      "name": "Colorado",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        226,
+        166
+      ],
+      "sentence": "Nil Sine Numine (Nothing Without Providence)"
+    },
+    {
+      "name": "Connecticut",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255
+      ],
+      "sentence": "Qui Transtulit Sustinet (He Who Transplanted Still Sustains)"
+    },
+    {
+      "name": "Delaware",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        100,
+        106,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Liberty and Independence"
+    },
+    {
+      "name": "Florida",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        208,
+        202,
+        166,
+        220,
+        214
+      ],
+      "sentence": "In God We Trust"
+    },
+    {
+      "name": "Georgia",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        216,
+        217,
+        218,
+        223,
+        15
+      ],
+      "sentence": "Wisdom, Justice, Moderation"
+    },
+    {
+      "name": "Hawaii",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        203,
+        231,
+        27,
+        39,
+        226,
+        178
+      ],
+      "sentence": "Ua Mau ke Ea o ka ʻĀina i ka Pono (The Life of the Land Is Perpetuated in Righteousness)"
+    },
+    {
+      "name": "Idaho",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        178,
+        196
+      ],
+      "sentence": "Esto Perpetua (May It Be Perpetual)"
+    },
+    {
+      "name": "Illinois",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        21,
+        27,
+        231,
+        249,
+        255
+      ],
+      "sentence": "State Sovereignty, National Union"
+    },
+    {
+      "name": "Indiana",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        178,
+        196
+      ],
+      "sentence": "The Crossroads of America"
+    },
+    {
+      "name": "Iowa",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255,
+        196
+      ],
+      "sentence": "Our Liberties We Prize and Our Rights We Will Maintain"
+    },
+    {
+      "name": "Kansas",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        178,
+        196
+      ],
+      "sentence": "Ad Astra Per Aspera (To the Stars Through Difficulties)"
+    },
+    {
+      "name": "Kentucky",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        33,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Deo Gratiam Habeamus (Let Us Be Grateful to God)"
+    },
+    {
+      "name": "Louisiana",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Union, Justice, Confidence"
+    },
+    {
+      "name": "Maine",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255,
+        196
+      ],
+      "sentence": "Dirigo (I Lead)"
+    },
+    {
+      "name": "Maryland",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        255,
+        249,
+        166,
+        172,
+        208
+      ],
+      "sentence": "Fatti Maschii, Parole Femine (Manly Deeds, Womanly Words)"
+    },
+    {
+      "name": "Massachusetts",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        21,
+        39,
+        231,
+        249,
+        255
+      ],
+      "sentence": "Ense petit placidam sub libertate quietem (By the Sword We Seek Peace, But Peace Only Under Liberty)"
+    },
+    {
+      "name": "Michigan",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        33,
+        45,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Si Quaeris Peninsulam Amoenam Circumspice (If You Seek a Pleasant Peninsula, Look About You)"
+    },
+    {
+      "name": "Minnesota",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        21,
+        45,
+        231,
+        249,
+        255
+      ],
+      "sentence": "L'Étoile du Nord (The Star of the North)"
+    },
+    {
+      "name": "Mississippi",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        203,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Virtute et Armis (By Valor and Arms)"
+    },
+    {
+      "name": "Missouri",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        203,
+        231,
+        249,
+        255,
+        27
+      ],
+      "sentence": "Salus Populi Suprema Lex Esto (The Welfare of the People Shall Be the Supreme Law)"
+    },
+    {
+      "name": "Montana",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        226,
+        178,
+        27,
+        39,
+        231
+      ],
+      "sentence": "Oro y Plata (Gold and Silver)"
+    },
+    {
+      "name": "Nebraska",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        226,
+        178,
+        231,
+        249,
+        255
+      ],
+      "sentence": "Equality Before the Law"
+    },
+    {
+      "name": "Nevada",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255,
+        196
+      ],
+      "sentence": "All for Our Country"
+    },
+    {
+      "name": "New Hampshire",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255
+      ],
+      "sentence": "Live Free or Die"
+    },
+    {
+      "name": "New Jersey",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        160,
+        167,
+        226,
+        178,
+        184
+      ],
+      "sentence": "Liberty and Prosperity"
+    },
+    {
+      "name": "New Mexico",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        220,
+        214,
+        196,
+        203,
+        166
+      ],
+      "sentence": "Crescit Eundo (It Grows as It Goes)"
+    },
+    {
+      "name": "New York",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Excelsior (Ever Upward)"
+    },
+    {
+      "name": "North Carolina",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        203,
+        231,
+        249,
+        255,
+        27
+      ],
+      "sentence": "Esse Quam Videri (To Be Rather Than to Seem)"
+    },
+    {
+      "name": "North Dakota",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        178,
+        196
+      ],
+      "sentence": "Liberty and Union, Now and Forever, One and Inseparable"
+    },
+    {
+      "name": "Ohio",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        160,
+        167,
+        231,
+        249,
+        255,
+        27
+      ],
+      "sentence": "With God, All Things Are Possible"
+    },
+    {
+      "name": "Oklahoma",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255,
+        196
+      ],
+      "sentence": "Labor Omnia Vincit (Labor Conquers All)"
+    },
+    {
+      "name": "Oregon",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        24,
+        30,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Alis Volat Propriis (She Flies With Her Own Wings)"
+    },
+    {
+      "name": "Pennsylvania",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Virtue, Liberty, and Independence"
+    },
+    {
+      "name": "Rhode Island",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        220,
+        214,
+        178
+      ],
+      "sentence": "Hope"
+    },
+    {
+      "name": "South Carolina",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        231,
+        249,
+        255,
+        160,
+        161
+      ],
+      "sentence": "Dum Spiro Spero (While I Breathe, I Hope) and Animis Opibusque Parati (Prepared in Mind and Resources)"
+    },
+    {
+      "name": "South Dakota",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Under God the People Rule"
+    },
+    {
+      "name": "Tennessee",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        160,
+        161,
+        231,
+        249,
+        255,
+        27
+      ],
+      "sentence": "Agriculture and Commerce"
+    },
+    {
+      "name": "Texas",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        231,
+        249,
+        255,
+        196
+      ],
+      "sentence": "Friendship"
+    },
+    {
+      "name": "Utah",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        178,
+        196,
+        231
+      ],
+      "sentence": "Industry"
+    },
+    {
+      "name": "Vermont",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Freedom and Unity"
+    },
+    {
+      "name": "Virginia",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        220,
+        214,
+        178
+      ],
+      "sentence": "Sic Semper Tyrannis (Thus Always to Tyrants)"
+    },
+    {
+      "name": "Washington",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        22,
+        28,
+        34,
+        40,
+        231,
+        249
+      ],
+      "sentence": "Alki (By and By)"
+    },
+    {
+      "name": "West Virginia",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        27,
+        39,
+        226,
+        231,
+        255
+      ],
+      "sentence": "Montani Semper Liberi (Mountaineers Are Always Free)"
+    },
+    {
+      "name": "Wisconsin",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        160,
+        161,
+        231,
+        249,
+        255
+      ],
+      "sentence": "Forward"
+    },
+    {
+      "name": "Wyoming",
+      "category": "state",
+      "dark": false,
+      "colors": [
+        196,
+        203,
+        231,
+        249,
+        255,
+        27
+      ],
+      "sentence": "Equal Rights"
+    }
+  ]
+}
