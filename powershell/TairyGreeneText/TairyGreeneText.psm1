@@ -4,6 +4,15 @@ $script:Esc = [char]27
 $script:Reset = "$script:Esc[0m"
 $script:Rng = [System.Random]::new()
 
+$script:OriginalPrompt = $null
+$script:OriginalPSReadLineColors = $null
+$script:OriginalPSStyle = $null
+$script:ActivePromptTheme = $null
+$script:ActivePromptMode = 'Char'
+
+$script:ProfileStartMarker = '# >>> TairyGreeneText theme >>>'
+$script:ProfileEndMarker = '# <<< TairyGreeneText theme <<<'
+
 function script:Enable-TgtVirtualTerminal {
     if ($env:OS -ne 'Windows_NT') {
         return
@@ -74,9 +83,14 @@ function script:Initialize-TgtThemes {
 
     foreach ($item in $doc.themes) {
         $colors = [int[]]$item.colors
+        $src = 'tgt'
+        if ($null -ne $item.PSObject.Properties['source'] -and -not [string]::IsNullOrWhiteSpace([string]$item.source)) {
+            $src = [string]$item.source
+        }
         $obj = [PSCustomObject]@{
             Name     = [string]$item.name
             Category = [string]$item.category
+            Source   = $src
             Dark     = [bool]$item.dark
             Colors   = $colors
             Sentence = [string]$item.sentence
@@ -112,6 +126,16 @@ function script:Resolve-TgtTheme {
         throw "Theme '$Name' not found. Did you mean: $hint?"
     }
     throw "Theme '$Name' not found. Run Get-TairyGreeneTheme or tgt -List to see all themes."
+}
+
+function script:Get-TgtFilteredThemes {
+    param([string]$Category = 'All')
+    switch ($Category) {
+        'Core'    { return @($script:Themes | Where-Object { $_.Category -eq 'core' }) }
+        'Project' { return @($script:Themes | Where-Object { $_.Category -eq 'project' }) }
+        'State'   { return @($script:Themes | Where-Object { $_.Category -eq 'state' }) }
+        default   { return @($script:Themes) }
+    }
 }
 
 function script:Format-TgtLine {
@@ -195,6 +219,441 @@ function script:ConvertTo-TitleCase {
     return ($out -join ' ')
 }
 
+function script:Get-TgtConfigPath {
+    if (-not [string]::IsNullOrWhiteSpace($env:TGT_CONFIG_PATH)) {
+        return $env:TGT_CONFIG_PATH
+    }
+    if (-not [string]::IsNullOrWhiteSpace($env:APPDATA)) {
+        return (Join-Path (Join-Path $env:APPDATA 'TairyGreeneText') 'prompt.json')
+    }
+    return (Join-Path (Join-Path (Join-Path $HOME '.config') 'tgt') 'prompt.json')
+}
+
+function script:Read-TgtPromptConfig {
+    $cfgPath = Get-TgtConfigPath
+    $defaults = [PSCustomObject]@{
+        theme      = 'tairy greene'
+        mode       = 'Char'
+        psReadLine = $true
+        psStyle    = $true
+    }
+    if (-not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) {
+        return $defaults
+    }
+    try {
+        $raw = [System.IO.File]::ReadAllText($cfgPath, [System.Text.Encoding]::UTF8)
+        $parsed = $raw | ConvertFrom-Json
+        if ($null -ne $parsed.PSObject.Properties['theme'] -and -not [string]::IsNullOrWhiteSpace([string]$parsed.theme)) {
+            $defaults.theme = [string]$parsed.theme
+        }
+        if ($null -ne $parsed.PSObject.Properties['mode'] -and ([string]$parsed.mode -in @('Char', 'Word', 'Line'))) {
+            $defaults.mode = [string]$parsed.mode
+        }
+        if ($null -ne $parsed.PSObject.Properties['psReadLine']) {
+            $defaults.psReadLine = [bool]$parsed.psReadLine
+        }
+        if ($null -ne $parsed.PSObject.Properties['psStyle']) {
+            $defaults.psStyle = [bool]$parsed.psStyle
+        }
+    } catch {
+        # Fallback to defaults if config JSON is unreadable
+    }
+    return $defaults
+}
+
+function script:Write-TgtPromptConfig {
+    param(
+        [string]$ThemeName,
+        [string]$Mode = 'Char',
+        [bool]$UsePSReadLine = $true,
+        [bool]$UsePSStyle = $true
+    )
+    $cfgPath = Get-TgtConfigPath
+    $dir = Split-Path -Parent $cfgPath
+    if (-not [string]::IsNullOrWhiteSpace($dir) -and -not (Test-Path -LiteralPath $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    }
+    $obj = [ordered]@{
+        theme      = $ThemeName
+        mode       = $Mode
+        psReadLine = $UsePSReadLine
+        psStyle    = $UsePSStyle
+    }
+    $json = ($obj | ConvertTo-Json -Depth 2) + "`n"
+    [System.IO.File]::WriteAllText($cfgPath, $json, [System.Text.Encoding]::UTF8)
+}
+
+function script:Apply-TgtPSReadLineColors {
+    param([psobject]$ThemeObj)
+
+    if (-not (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue)) {
+        return
+    }
+    $opt = $null
+    try {
+        $opt = Get-PSReadLineOption -ErrorAction Stop
+    } catch {
+        return
+    }
+
+    $keyMap = [ordered]@{
+        Command            = 'CommandColor'
+        Parameter          = 'ParameterColor'
+        String             = 'StringColor'
+        Variable           = 'VariableColor'
+        Number             = 'NumberColor'
+        Operator           = 'OperatorColor'
+        Member             = 'MemberColor'
+        Type               = 'TypeColor'
+        Keyword            = 'KeywordColor'
+        Default            = 'DefaultTokenColor'
+        Emphasis           = 'EmphasisColor'
+        Comment            = 'CommentColor'
+        ContinuationPrompt = 'ContinuationPromptColor'
+    }
+    if ($opt.PSObject.Properties.Match('InlinePredictionColor').Count -gt 0) {
+        $keyMap['InlinePrediction'] = 'InlinePredictionColor'
+    }
+    if ($opt.PSObject.Properties.Match('ListPredictionColor').Count -gt 0) {
+        $keyMap['ListPrediction'] = 'ListPredictionColor'
+    }
+
+    if ($null -eq $script:OriginalPSReadLineColors) {
+        $orig = @{}
+        foreach ($entry in $keyMap.GetEnumerator()) {
+            $prop = $opt.PSObject.Properties[$entry.Value]
+            if ($null -ne $prop -and $null -ne $prop.Value) {
+                $orig[$entry.Key] = [string]$prop.Value
+            }
+        }
+        $script:OriginalPSReadLineColors = $orig
+    }
+
+    $c = $ThemeObj.Colors
+    $colors = @{}
+    $idx = 0
+    foreach ($key in $keyMap.Keys) {
+        $code = $c[$idx % $c.Count]
+        $colors[$key] = "$script:Esc[38;5;$code`m"
+        $idx++
+    }
+
+    Set-PSReadLineOption -Colors $colors -ErrorAction Stop
+}
+
+function script:Apply-TgtPSStyle {
+    param([psobject]$ThemeObj)
+
+    if ($PSVersionTable.PSVersion.Major -lt 7) {
+        return
+    }
+    $psStyleVar = Get-Variable -Name PSStyle -ErrorAction SilentlyContinue
+    if ($null -eq $psStyleVar -or $null -eq $psStyleVar.Value) {
+        return
+    }
+    $ps = $psStyleVar.Value
+
+    if ($null -eq $script:OriginalPSStyle) {
+        $script:OriginalPSStyle = @{
+            TableHeader  = $ps.Formatting.TableHeader
+            FormatAccent = $ps.Formatting.FormatAccent
+            Verbose      = $ps.Formatting.Verbose
+            Debug        = $ps.Formatting.Debug
+            Progress     = $ps.Progress.Style
+            Directory    = $ps.FileInfo.Directory
+            SymbolicLink = $ps.FileInfo.SymbolicLink
+            Executable   = $ps.FileInfo.Executable
+        }
+    }
+
+    $c = $ThemeObj.Colors
+    $ps.Formatting.TableHeader  = "$script:Esc[38;5;$($c[0 % $c.Count])m"
+    $ps.Formatting.FormatAccent = "$script:Esc[38;5;$($c[1 % $c.Count])m"
+    $ps.Formatting.Verbose      = "$script:Esc[38;5;$($c[2 % $c.Count])m"
+    $ps.Formatting.Debug        = "$script:Esc[38;5;$($c[3 % $c.Count])m"
+    $ps.Progress.Style          = "$script:Esc[38;5;$($c[0 % $c.Count])m"
+    $ps.FileInfo.Directory      = "$script:Esc[38;5;$($c[1 % $c.Count])m"
+    $ps.FileInfo.SymbolicLink   = "$script:Esc[38;5;$($c[2 % $c.Count])m"
+    $ps.FileInfo.Executable     = "$script:Esc[38;5;$($c[3 % $c.Count])m"
+}
+
+function Set-TairyGreeneTheme {
+    [CmdletBinding()]
+    param(
+        [Parameter(Position = 0)]
+        [string]$Theme,
+
+        [Parameter()]
+        [ValidateSet('Char', 'Word', 'Line')]
+        [string]$Mode,
+
+        [Parameter()]
+        [switch]$NoPSReadLine,
+
+        [Parameter()]
+        [switch]$NoPSStyle,
+
+        [Parameter()]
+        [switch]$NoPersist,
+
+        [Parameter()]
+        [switch]$Quiet
+    )
+
+    $saved = Read-TgtPromptConfig
+
+    $requested = if (-not [string]::IsNullOrWhiteSpace($Theme)) { $Theme } else { $saved.theme }
+    $resolvedMode = if ($PSBoundParameters.ContainsKey('Mode')) { $Mode } else { $saved.mode }
+    $usePSRL = if ($NoPSReadLine) { $false } else { $saved.psReadLine }
+    $usePSStyle = if ($NoPSStyle) { $false } else { $saved.psStyle }
+
+    $isRandom = ((ConvertTo-NormalizedThemeName $requested) -eq 'random')
+    $themeObj = if ($isRandom) { Resolve-TgtTheme '' } else { Resolve-TgtTheme $requested }
+    $persistName = if ($isRandom) { 'random' } else { $themeObj.Name }
+
+    if ($null -eq $script:OriginalPrompt) {
+        $existing = Get-Command -Name prompt -ErrorAction SilentlyContinue
+        if ($null -ne $existing -and $null -ne $existing.ScriptBlock) {
+            $script:OriginalPrompt = $existing.ScriptBlock
+        }
+    }
+
+    $script:ActivePromptTheme = $themeObj
+    $script:ActivePromptMode = $resolvedMode
+
+    function global:prompt {
+        $hasLastExit = $false
+        $origLastExit = 0
+        $lastExitVar = Get-Variable -Name LASTEXITCODE -Scope Global -ErrorAction SilentlyContinue
+        if ($null -ne $lastExitVar) {
+            $hasLastExit = $true
+            $origLastExit = $lastExitVar.Value
+        }
+        $loc = $executionContext.SessionState.Path.CurrentLocation
+        $arrows = '>' * ($nestedPromptLevel + 1)
+        $rawPrompt = "PS $loc$arrows"
+        $mod = Get-Module -Name TairyGreeneText
+        $styled = if ($null -ne $mod) {
+            & $mod {
+                param($txt)
+                if ($null -ne $script:ActivePromptTheme) {
+                    Format-TgtLine -Text $txt -ThemeObj $script:ActivePromptTheme -Mode $script:ActivePromptMode
+                } else {
+                    $txt
+                }
+            } $rawPrompt
+        } else {
+            $rawPrompt
+        }
+        if ($hasLastExit) {
+            $global:LASTEXITCODE = $origLastExit
+        }
+        return "$styled "
+    }
+
+    if ($usePSRL) {
+        Apply-TgtPSReadLineColors -ThemeObj $themeObj
+    }
+    if ($usePSStyle) {
+        Apply-TgtPSStyle -ThemeObj $themeObj
+    }
+
+    if (-not $NoPersist) {
+        Write-TgtPromptConfig -ThemeName $persistName -Mode $resolvedMode -UsePSReadLine $usePSRL -UsePSStyle $usePSStyle
+    }
+
+    if (-not $Quiet) {
+        $label = if ($isRandom) { "random -> '$($themeObj.Name)'" } else { "'$($themeObj.Name)'" }
+        Write-Output (Format-TgtLine -Text ("PowerShell TUI theme set to {0} ({1} mode)." -f $label, $resolvedMode) -ThemeObj $themeObj -Mode 'Char')
+    }
+}
+
+function Reset-TairyGreeneTheme {
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [switch]$NoPersist,
+
+        [Parameter()]
+        [switch]$Quiet
+    )
+
+    if ($null -ne $script:OriginalPrompt) {
+        Set-Item -Path Function:\global:prompt -Value $script:OriginalPrompt
+    } else {
+        function global:prompt {
+            "PS $($executionContext.SessionState.Path.CurrentLocation)$('>' * ($nestedPromptLevel + 1)) "
+        }
+    }
+
+    if ($null -ne $script:OriginalPSReadLineColors -and (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue)) {
+        try {
+            Set-PSReadLineOption -Colors $script:OriginalPSReadLineColors -ErrorAction Stop
+        } catch {
+            # Ignore if host cannot apply PSReadLine colors
+        }
+    }
+
+    if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne $script:OriginalPSStyle) {
+        $psStyleVar = Get-Variable -Name PSStyle -ErrorAction SilentlyContinue
+        if ($null -ne $psStyleVar -and $null -ne $psStyleVar.Value) {
+            $ps = $psStyleVar.Value
+            $ps.Formatting.TableHeader  = $script:OriginalPSStyle.TableHeader
+            $ps.Formatting.FormatAccent = $script:OriginalPSStyle.FormatAccent
+            $ps.Formatting.Verbose      = $script:OriginalPSStyle.Verbose
+            $ps.Formatting.Debug        = $script:OriginalPSStyle.Debug
+            $ps.Progress.Style          = $script:OriginalPSStyle.Progress
+            $ps.FileInfo.Directory      = $script:OriginalPSStyle.Directory
+            $ps.FileInfo.SymbolicLink   = $script:OriginalPSStyle.SymbolicLink
+            $ps.FileInfo.Executable     = $script:OriginalPSStyle.Executable
+        }
+    }
+
+    $script:ActivePromptTheme = $null
+
+    if (-not $NoPersist) {
+        $cfgPath = Get-TgtConfigPath
+        if (Test-Path -LiteralPath $cfgPath -PathType Leaf) {
+            Remove-Item -LiteralPath $cfgPath -Force
+        }
+    }
+
+    if (-not $Quiet) {
+        Write-Output 'PowerShell TUI theme reset to default.'
+    }
+}
+
+function Select-TairyGreeneTheme {
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [ValidateSet('All', 'Core', 'Project', 'State')]
+        [string]$Category = 'All'
+    )
+
+    if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
+        throw 'Select-TairyGreeneTheme requires an interactive console.'
+    }
+
+    $categories = @('All', 'Core', 'Project', 'State')
+    $catIdx = [Array]::IndexOf($categories, $Category)
+    if ($catIdx -lt 0) { $catIdx = 0 }
+    $query = ''
+    $selected = 0
+    $scroll = 0
+    $pageSize = 14
+
+    try {
+        [Console]::CursorVisible = $false
+        while ($true) {
+            $curCat = $categories[$catIdx]
+            $pool = Get-TgtFilteredThemes -Category $curCat
+            $qNorm = ConvertTo-NormalizedThemeName $query
+            $filtered = if ([string]::IsNullOrEmpty($qNorm)) {
+                $pool
+            } else {
+                @($pool | Where-Object {
+                    (ConvertTo-NormalizedThemeName $_.Name).Contains($qNorm) -or
+                    (ConvertTo-NormalizedThemeName $_.Source).Contains($qNorm)
+                })
+            }
+
+            if ($filtered.Count -eq 0) {
+                $selected = 0
+                $scroll = 0
+            } else {
+                if ($selected -ge $filtered.Count) { $selected = $filtered.Count - 1 }
+                if ($selected -lt 0) { $selected = 0 }
+                if ($selected -lt $scroll) { $scroll = $selected }
+                if ($selected -ge ($scroll + $pageSize)) { $scroll = $selected - $pageSize + 1 }
+            }
+
+            [Console]::Clear()
+            $header = "Tairy Greene Text v$script:Version - TUI Theme Picker"
+            $curTheme = if ($filtered.Count -gt 0) { $filtered[$selected] } else { $script:Themes[0] }
+            [Console]::WriteLine((Format-TgtLine -Text $header -ThemeObj $curTheme -Mode 'Char'))
+            [Console]::WriteLine(("Category [Tab]: {0} | Search: {1}_ | Matches: {2}" -f $curCat, $query, $filtered.Count))
+            [Console]::WriteLine("Keys: Up/Down Move | Tab Category | Type Filter | Enter Apply | Esc Cancel")
+            [Console]::WriteLine(('-' * 76))
+
+            $end = [Math]::Min($filtered.Count, $scroll + $pageSize)
+            for ($i = $scroll; $i -lt $end; $i++) {
+                $item = $filtered[$i]
+                $prefix = if ($i -eq $selected) { '> ' } else { '  ' }
+                $label = ("{0,-24} [{1}]" -f $item.Name, $item.Source)
+                $coloredLabel = Format-TgtLine -Text $label -ThemeObj $item -Mode 'Char'
+                [Console]::WriteLine(("{0}{1}" -f $prefix, $coloredLabel))
+            }
+            for ($pad = ($end - $scroll); $pad -lt $pageSize; $pad++) {
+                [Console]::WriteLine('')
+            }
+
+            [Console]::WriteLine(('-' * 76))
+            if ($filtered.Count -gt 0) {
+                $p = $filtered[$selected]
+                $swatchSb = [System.Text.StringBuilder]::new()
+                foreach ($code in $p.Colors) {
+                    [void]$swatchSb.Append("$script:Esc[48;5;$code`m   $script:Reset ")
+                }
+                [Console]::WriteLine(("Palette : {0}" -f $swatchSb.ToString()))
+                [Console]::WriteLine(("Prompt  : {0} Get-ChildItem | tgt -Theme `"{1}`"" -f (Format-TgtLine -Text 'PS C:\Projects\TGT>' -ThemeObj $p -Mode 'Char'), $p.Name))
+                [Console]::WriteLine(("Preview : {0}" -f (Format-TgtLine -Text $p.Sentence -ThemeObj $p -Mode 'Char')))
+            } else {
+                [Console]::WriteLine('No matching themes.')
+            }
+
+            $key = [Console]::ReadKey($true)
+            switch ($key.Key) {
+                'Escape' {
+                    [Console]::Clear()
+                    return
+                }
+                'Enter' {
+                    if ($filtered.Count -gt 0) {
+                        [Console]::Clear()
+                        Set-TairyGreeneTheme -Theme $filtered[$selected].Name
+                    }
+                    return
+                }
+                'UpArrow' {
+                    if ($selected -gt 0) { $selected-- }
+                }
+                'DownArrow' {
+                    if ($selected -lt ($filtered.Count - 1)) { $selected++ }
+                }
+                'PageUp' {
+                    $selected = [Math]::Max(0, $selected - $pageSize)
+                }
+                'PageDown' {
+                    $selected = [Math]::Min([Math]::Max(0, $filtered.Count - 1), $selected + $pageSize)
+                }
+                'Tab' {
+                    $catIdx = ($catIdx + 1) % $categories.Count
+                    $selected = 0
+                    $scroll = 0
+                }
+                'Backspace' {
+                    if ($query.Length -gt 0) {
+                        $query = $query.Substring(0, $query.Length - 1)
+                        $selected = 0
+                        $scroll = 0
+                    }
+                }
+                default {
+                    $ch = $key.KeyChar
+                    if (-not [char]::IsControl($ch)) {
+                        $query += $ch
+                        $selected = 0
+                        $scroll = 0
+                    }
+                }
+            }
+        }
+    } finally {
+        [Console]::CursorVisible = $true
+    }
+}
+
 function script:Get-TgtHelpText {
     $flag = @(
         ' * * * * * * }OOOOOOOO0OOOOOOOOOOOOOOOOOOOOOOOO}',
@@ -241,18 +700,22 @@ function script:Get-TgtHelpText {
     [void]$sb.AppendLine('')
 
     [void]$sb.AppendLine('Usage: tgt [-Theme <THEME>] [-Mode Char|Word|Line] [-All] [-List]')
+    [void]$sb.AppendLine('           [-Category All|Core|Project|State]')
+    [void]$sb.AppendLine('           [-Prompt <THEME|random>] [-Browse] [-ResetPrompt]')
     [void]$sb.AppendLine('           [-TGTify <ScriptOrCmd>] [-ScriptBlock <ScriptBlock>]')
     [void]$sb.AppendLine('           [-Infect <File> -Theme <THEME>] [-Disinfect <File>]')
-    [void]$sb.AppendLine('           [-Install] [-Uninstall] [TEXT or FILE]')
+    [void]$sb.AppendLine('           [-Install] [-EnablePrompt] [-Uninstall] [TEXT or FILE]')
     [void]$sb.AppendLine('')
     [void]$sb.AppendLine('Examples:')
+    [void]$sb.AppendLine('    tgt -Prompt "hatsune miku"          # Theme PS prompt, PSReadLine & PS7 $PSStyle')
+    [void]$sb.AppendLine('    tgt -Prompt random                  # Random TUI theme on startup/demand')
+    [void]$sb.AppendLine('    tgt -Browse                         # Interactive TUI theme picker')
+    [void]$sb.AppendLine('    tgt -ResetPrompt                    # Restore stock PowerShell prompt/colors')
     [void]$sb.AppendLine('    tgt -Theme "Tairy Greene" "Hello World"')
     [void]$sb.AppendLine('    "This is piped" | tgt -Theme ocean -Mode Word')
-    [void]$sb.AppendLine('    Get-Content .\notes.txt | tgt -Theme neon')
-    [void]$sb.AppendLine('    tgt -TGTify .\my_script.ps1 -Theme fire')
-    [void]$sb.AppendLine('    tgt -ScriptBlock { Get-Date; Get-Location } -Theme cyberpunk')
+    [void]$sb.AppendLine('    tgt -List -Category Project         # List themes imported from local projects')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('Available themes:')
+    [void]$sb.AppendLine('Core themes:')
 
     $core = @($script:Themes | Where-Object { $_.Category -eq 'core' })
     for ($i = 0; $i -lt $core.Count; $i++) {
@@ -267,7 +730,11 @@ function script:Get-TgtHelpText {
         [void]$sb.AppendLine('')
     }
     $usa = Resolve-TgtTheme 'usa'
-    [void]$sb.AppendLine((Format-TgtLine -Text '***ALL US STATES***' -ThemeObj $usa -Mode 'Char'))
+    $proj = @($script:Themes | Where-Object { $_.Category -eq 'project' })
+    $miku = Resolve-TgtTheme 'hatsune miku'
+    [void]$sb.Append((Format-TgtLine -Text '***ALL US STATES***' -ThemeObj $usa -Mode 'Char'))
+    [void]$sb.Append(' ')
+    [void]$sb.AppendLine((Format-TgtLine -Text ("+ {0} LOCAL PROJECT THEMES (tgt -List -Category Project)" -f $proj.Count) -ThemeObj $miku -Mode 'Char'))
     return $sb.ToString()
 }
 
@@ -318,7 +785,7 @@ function Get-TairyGreeneTheme {
         [string]$Name,
 
         [Parameter()]
-        [ValidateSet('All', 'Core', 'State')]
+        [ValidateSet('All', 'Core', 'Project', 'State')]
         [string]$Category = 'All',
 
         [Parameter()]
@@ -326,15 +793,12 @@ function Get-TairyGreeneTheme {
     )
 
     if ($Random) {
-        $pool = switch ($Category) {
-            'Core'  { @($script:Themes | Where-Object { $_.Category -eq 'core' }) }
-            'State' { @($script:Themes | Where-Object { $_.Category -eq 'state' }) }
-            default { @($script:Themes) }
-        }
+        $pool = Get-TgtFilteredThemes -Category $Category
         $pick = $pool[$script:Rng.Next(0, $pool.Count)]
         return [PSCustomObject]@{
             Name     = $pick.Name
             Category = $pick.Category
+            Source   = $pick.Source
             Dark     = $pick.Dark
             Colors   = $pick.Colors
             Sentence = $pick.Sentence
@@ -347,6 +811,7 @@ function Get-TairyGreeneTheme {
         return [PSCustomObject]@{
             Name     = $t.Name
             Category = $t.Category
+            Source   = $t.Source
             Dark     = $t.Dark
             Colors   = $t.Colors
             Sentence = $t.Sentence
@@ -354,16 +819,12 @@ function Get-TairyGreeneTheme {
         }
     }
 
-    $items = switch ($Category) {
-        'Core'  { $script:Themes | Where-Object { $_.Category -eq 'core' } }
-        'State' { $script:Themes | Where-Object { $_.Category -eq 'state' } }
-        default { $script:Themes }
-    }
-
+    $items = Get-TgtFilteredThemes -Category $Category
     foreach ($t in $items) {
         [PSCustomObject]@{
             Name     = $t.Name
             Category = $t.Category
+            Source   = $t.Source
             Dark     = $t.Dark
             Colors   = $t.Colors
             Sentence = $t.Sentence
@@ -376,20 +837,16 @@ function Show-TairyGreeneThemes {
     [CmdletBinding()]
     param(
         [Parameter()]
-        [ValidateSet('All', 'Core', 'State')]
+        [ValidateSet('All', 'Core', 'Project', 'State')]
         [string]$Category = 'All'
     )
 
     Write-Output 'Examples of all themes:'
     Write-Output ''
-    $items = switch ($Category) {
-        'Core'  { $script:Themes | Where-Object { $_.Category -eq 'core' } }
-        'State' { $script:Themes | Where-Object { $_.Category -eq 'state' } }
-        default { $script:Themes }
-    }
+    $items = Get-TgtFilteredThemes -Category $Category
     foreach ($t in $items) {
-        $label = if ($t.Category -eq 'core') { ConvertTo-TitleCase $t.Name } else { $t.Name }
-        $coloredName = Format-TgtLine -Text $label.PadRight(16) -ThemeObj $t -Mode 'Char'
+        $label = if ($t.Category -eq 'state') { $t.Name } else { ConvertTo-TitleCase $t.Name }
+        $coloredName = Format-TgtLine -Text $label.PadRight(22) -ThemeObj $t -Mode 'Char'
         $coloredSentence = Format-TgtLine -Text $t.Sentence -ThemeObj $t -Mode 'Char'
         Write-Output ("{0}: {1}" -f $coloredName, $coloredSentence)
     }
@@ -470,20 +927,75 @@ function Invoke-TairyGreeneScript {
     }
 }
 
-function script:Get-TgtInstallDirs {
+function script:Get-TgtInstallTargets {
     param(
         [ValidateSet('Both', 'PS7', 'PS5')]
         [string]$Target = 'Both'
     )
     $docs = [Environment]::GetFolderPath('MyDocuments')
-    $dirs = @()
+    $list = @()
     if ($Target -eq 'Both' -or $Target -eq 'PS7') {
-        $dirs += Join-Path (Join-Path (Join-Path $docs 'PowerShell') 'Modules') 'TairyGreeneText'
+        $ps7Base = Join-Path $docs 'PowerShell'
+        $list += [PSCustomObject]@{
+            Name       = 'PowerShell 7'
+            ModuleDir  = Join-Path (Join-Path $ps7Base 'Modules') 'TairyGreeneText'
+            ProfileDir = $ps7Base
+            Profile    = Join-Path $ps7Base 'Microsoft.PowerShell_profile.ps1'
+        }
     }
     if ($Target -eq 'Both' -or $Target -eq 'PS5') {
-        $dirs += Join-Path (Join-Path (Join-Path $docs 'WindowsPowerShell') 'Modules') 'TairyGreeneText'
+        $ps5Base = Join-Path $docs 'WindowsPowerShell'
+        $list += [PSCustomObject]@{
+            Name       = 'Windows PowerShell 5.1'
+            ModuleDir  = Join-Path (Join-Path $ps5Base 'Modules') 'TairyGreeneText'
+            ProfileDir = $ps5Base
+            Profile    = Join-Path $ps5Base 'Microsoft.PowerShell_profile.ps1'
+        }
     }
-    return $dirs
+    return $list
+}
+
+function script:Set-TgtProfileHook {
+    param(
+        [string]$ProfilePath,
+        [bool]$Enable
+    )
+    $block = @(
+        $script:ProfileStartMarker,
+        'if (Get-Module -ListAvailable -Name TairyGreeneText) {',
+        '    Import-Module TairyGreeneText -ErrorAction SilentlyContinue',
+        '    Set-TairyGreeneTheme -Quiet',
+        '}',
+        $script:ProfileEndMarker
+    ) -join "`r`n"
+
+    $existing = ''
+    if (Test-Path -LiteralPath $ProfilePath -PathType Leaf) {
+        $existing = [System.IO.File]::ReadAllText($ProfilePath, [System.Text.Encoding]::UTF8)
+    }
+
+    $escapedStart = [System.Text.RegularExpressions.Regex]::Escape($script:ProfileStartMarker)
+    $escapedEnd = [System.Text.RegularExpressions.Regex]::Escape($script:ProfileEndMarker)
+    $pattern = "(?s)(?:\r?\n)*$escapedStart.*?$escapedEnd(?:\r?\n)*"
+    $cleaned = [System.Text.RegularExpressions.Regex]::Replace($existing, $pattern, "`r`n").TrimEnd("`r", "`n")
+
+    if ($Enable) {
+        $dir = Split-Path -Parent $ProfilePath
+        if (-not (Test-Path -LiteralPath $dir)) {
+            New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        }
+        $next = if ([string]::IsNullOrWhiteSpace($cleaned)) {
+            $block + "`r`n"
+        } else {
+            $cleaned + "`r`n`r`n" + $block + "`r`n"
+        }
+        [System.IO.File]::WriteAllText($ProfilePath, $next, [System.Text.Encoding]::UTF8)
+    } else {
+        if (Test-Path -LiteralPath $ProfilePath -PathType Leaf) {
+            $next = if ([string]::IsNullOrWhiteSpace($cleaned)) { '' } else { $cleaned + "`r`n" }
+            [System.IO.File]::WriteAllText($ProfilePath, $next, [System.Text.Encoding]::UTF8)
+        }
+    }
 }
 
 function Install-TairyGreeneText {
@@ -491,25 +1003,51 @@ function Install-TairyGreeneText {
     param(
         [Parameter()]
         [ValidateSet('Both', 'PS7', 'PS5')]
-        [string]$Target = 'Both'
+        [string]$Target = 'Both',
+
+        [Parameter()]
+        [switch]$EnablePrompt,
+
+        [Parameter()]
+        [switch]$DisablePrompt,
+
+        [Parameter()]
+        [string]$DefaultTheme = 'tairy greene'
     )
 
     $files = @('TairyGreeneText.psd1', 'TairyGreeneText.psm1', 'themes.json')
-    $dirs = Get-TgtInstallDirs -Target $Target
-    foreach ($dir in $dirs) {
-        if (-not (Test-Path -LiteralPath $dir)) {
-            New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $targets = Get-TgtInstallTargets -Target $Target
+    foreach ($t in $targets) {
+        if (-not (Test-Path -LiteralPath $t.ModuleDir)) {
+            New-Item -ItemType Directory -Path $t.ModuleDir -Force | Out-Null
         }
         $srcNorm = [System.IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\', '/')
-        $dstNorm = [System.IO.Path]::GetFullPath($dir).TrimEnd('\', '/')
+        $dstNorm = [System.IO.Path]::GetFullPath($t.ModuleDir).TrimEnd('\', '/')
         if ($srcNorm -ine $dstNorm) {
             foreach ($f in $files) {
                 $src = Join-Path $PSScriptRoot $f
-                $dst = Join-Path $dir $f
+                $dst = Join-Path $t.ModuleDir $f
                 Copy-Item -LiteralPath $src -Destination $dst -Force
             }
         }
-        Write-Output ("Installed TairyGreeneText module to {0}" -f $dir)
+        Write-Output ("Installed {0} module to {1}" -f $t.Name, $t.ModuleDir)
+
+        if ($EnablePrompt) {
+            Set-TgtProfileHook -ProfilePath $t.Profile -Enable $true
+            Write-Output ("Enabled prompt hook in {0}" -f $t.Profile)
+        } elseif ($DisablePrompt) {
+            Set-TgtProfileHook -ProfilePath $t.Profile -Enable $false
+            Write-Output ("Disabled prompt hook in {0}" -f $t.Profile)
+        }
+    }
+
+    if ($EnablePrompt) {
+        $cfgPath = Get-TgtConfigPath
+        if ($PSBoundParameters.ContainsKey('DefaultTheme') -or -not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) {
+            $isRandom = ((ConvertTo-NormalizedThemeName $DefaultTheme) -eq 'random')
+            $persistName = if ($isRandom) { 'random' } else { (Resolve-TgtTheme $DefaultTheme).Name }
+            Write-TgtPromptConfig -ThemeName $persistName -Mode 'Char' -UsePSReadLine $true -UsePSStyle $true
+        }
     }
 }
 
@@ -521,11 +1059,12 @@ function Uninstall-TairyGreeneText {
         [string]$Target = 'Both'
     )
 
-    $dirs = Get-TgtInstallDirs -Target $Target
-    foreach ($dir in $dirs) {
-        if (Test-Path -LiteralPath $dir) {
-            Remove-Item -LiteralPath $dir -Recurse -Force
-            Write-Output ("Removed {0}" -f $dir)
+    $targets = Get-TgtInstallTargets -Target $Target
+    foreach ($t in $targets) {
+        Set-TgtProfileHook -ProfilePath $t.Profile -Enable $false
+        if (Test-Path -LiteralPath $t.ModuleDir) {
+            Remove-Item -LiteralPath $t.ModuleDir -Recurse -Force
+            Write-Output ("Removed {0}" -f $t.ModuleDir)
         }
     }
 }
@@ -545,7 +1084,6 @@ function script:Invoke-TgtInfectFile {
     $content = [System.IO.File]::ReadAllText($FilePath, [System.Text.Encoding]::UTF8)
 
     $pattern = 'tgt_placeholder\(\s*(["''])((?:\\.|(?!\1).)*)\1(?:\s*,\s*(["''])((?:\\.|(?!\3).)*)\3)?\s*\)'
-    $count = 0
     $evaluator = {
         param($m)
         $textVal = $m.Groups[2].Value
@@ -556,7 +1094,7 @@ function script:Invoke-TgtInfectFile {
                 return $m.Value
             }
         }
-        $colored = Format-TgtLine -Text $textVal -ThemeObj $resolved -Mode $Mode -LineIndex $count
+        $colored = Format-TgtLine -Text $textVal -ThemeObj $resolved -Mode $Mode -LineIndex $script:InfectCount
         $escaped = $colored.Replace('\', '\\').Replace('"', '\"').Replace("$script:Esc", '\x1b')
         $script:InfectCount++
         return ('"' + $escaped + '"')
@@ -611,11 +1149,22 @@ function Write-TairyGreeneText {
         [string]$Mode = 'Char',
 
         [Parameter()]
+        [Alias('Use')]
+        [string]$Prompt,
+
+        [Parameter()]
+        [Alias('Reset')]
+        [switch]$ResetPrompt,
+
+        [Parameter()]
+        [switch]$Browse,
+
+        [Parameter()]
         [Alias('a')]
         [switch]$All,
 
         [Parameter()]
-        [ValidateSet('All', 'Core', 'State')]
+        [ValidateSet('All', 'Core', 'Project', 'State')]
         [string]$Category = 'All',
 
         [Parameter()]
@@ -644,6 +1193,12 @@ function Write-TairyGreeneText {
         [switch]$Install,
 
         [Parameter()]
+        [switch]$EnablePrompt,
+
+        [Parameter()]
+        [switch]$Quiet,
+
+        [Parameter()]
         [switch]$Uninstall,
 
         [Parameter()]
@@ -670,17 +1225,32 @@ function Write-TairyGreeneText {
             $script:TgtHandledAction = $true
             return
         }
+        if ($Browse) {
+            Select-TairyGreeneTheme -Category $Category
+            $script:TgtHandledAction = $true
+            return
+        }
+        if ($ResetPrompt) {
+            Reset-TairyGreeneTheme -Quiet:$Quiet
+            $script:TgtHandledAction = $true
+            return
+        }
+        if ($PSBoundParameters.ContainsKey('Prompt')) {
+            if ($PSBoundParameters.ContainsKey('Mode')) {
+                Set-TairyGreeneTheme -Theme $Prompt -Mode $Mode -Quiet:$Quiet
+            } else {
+                Set-TairyGreeneTheme -Theme $Prompt -Quiet:$Quiet
+            }
+            $script:TgtHandledAction = $true
+            return
+        }
         if ($All) {
             Show-TairyGreeneThemes -Category $Category
             $script:TgtHandledAction = $true
             return
         }
         if ($List) {
-            $items = switch ($Category) {
-                'Core'  { $script:Themes | Where-Object { $_.Category -eq 'core' } }
-                'State' { $script:Themes | Where-Object { $_.Category -eq 'state' } }
-                default { $script:Themes }
-            }
+            $items = Get-TgtFilteredThemes -Category $Category
             foreach ($t in $items) {
                 Write-Output $t.Name
             }
@@ -702,7 +1272,7 @@ function Write-TairyGreeneText {
             return
         }
         if ($Install) {
-            Install-TairyGreeneText
+            Install-TairyGreeneText -EnablePrompt:$EnablePrompt
             $script:TgtHandledAction = $true
             return
         }
@@ -801,6 +1371,8 @@ function Write-TairyGreeneText {
 }
 
 New-Alias -Name 'tgt' -Value 'Write-TairyGreeneText' -Force
+New-Alias -Name 'Set-TairyGreenePrompt' -Value 'Set-TairyGreeneTheme' -Force
+New-Alias -Name 'Reset-TairyGreenePrompt' -Value 'Reset-TairyGreeneTheme' -Force
 
 $script:ThemeCompleter = {
     param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
@@ -816,8 +1388,27 @@ $script:ThemeCompleter = {
     }
 }
 
+$script:PromptThemeCompleter = {
+    param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+    $q = ''
+    if ($null -ne $wordToComplete) {
+        $q = $wordToComplete.Trim('"', "'").ToLowerInvariant()
+    }
+    if ([string]::IsNullOrEmpty($q) -or 'random'.StartsWith($q)) {
+        [System.Management.Automation.CompletionResult]::new('random', 'random', 'ParameterValue', 'Pick a random theme on startup')
+    }
+    foreach ($t in $script:Themes) {
+        if ([string]::IsNullOrEmpty($q) -or $t.Name.ToLowerInvariant().StartsWith($q)) {
+            $text = if ($t.Name -match '\s') { "'{0}'" -f $t.Name } else { $t.Name }
+            [System.Management.Automation.CompletionResult]::new($text, $t.Name, 'ParameterValue', $t.Sentence)
+        }
+    }
+}
+
 Register-ArgumentCompleter -CommandName @('Write-TairyGreeneText', 'tgt', 'Format-TairyGreeneText', 'Invoke-TairyGreeneScript') -ParameterName 'Theme' -ScriptBlock $script:ThemeCompleter
 Register-ArgumentCompleter -CommandName 'Get-TairyGreeneTheme' -ParameterName 'Name' -ScriptBlock $script:ThemeCompleter
+Register-ArgumentCompleter -CommandName @('Write-TairyGreeneText', 'tgt') -ParameterName 'Prompt' -ScriptBlock $script:PromptThemeCompleter
+Register-ArgumentCompleter -CommandName @('Set-TairyGreeneTheme', 'Set-TairyGreenePrompt') -ParameterName 'Theme' -ScriptBlock $script:PromptThemeCompleter
 
 Export-ModuleMember -Function @(
     'Write-TairyGreeneText',
@@ -825,6 +1416,9 @@ Export-ModuleMember -Function @(
     'Get-TairyGreeneTheme',
     'Show-TairyGreeneThemes',
     'Invoke-TairyGreeneScript',
+    'Set-TairyGreeneTheme',
+    'Reset-TairyGreeneTheme',
+    'Select-TairyGreeneTheme',
     'Install-TairyGreeneText',
     'Uninstall-TairyGreeneText'
-) -Alias @('tgt')
+) -Alias @('tgt', 'Set-TairyGreenePrompt', 'Reset-TairyGreenePrompt')

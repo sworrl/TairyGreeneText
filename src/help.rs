@@ -67,8 +67,9 @@ pub fn render_help() -> String {
          Options:\n\
          \x20   -t, -theme, --theme THEME     Specify a color theme (random if omitted)\n\
          \x20   -m, -mode, --mode MODE        Colorize per char (default), word, or line\n\
-         \x20   -a, -all, --all               Show examples of all themes (--core or --states)\n\
-         \x20   -l, -list, --list             Print theme names, one per line (--core or --states)\n\
+         \x20   -a, -all, --all               Show examples of all themes (--core, --projects, --states)\n\
+         \x20   -l, -list, --list             Print theme names (--core, --projects, --states)\n\
+         \x20   --shell-init <bash|zsh>       Print PS1 prompt init snippet for bash or zsh\n\
          \x20   -TGTify, --tgtify CMD         Run a script or command and colorize stdout/stderr\n\
          \x20   -infect, --infect FILE        Replace tgt_placeholder(\"text\", \"theme\") in FILE\n\
          \x20   -disinfect, --disinfect FILE  Strip ANSI color codes from FILE\n\
@@ -102,25 +103,46 @@ pub fn render_help() -> String {
     }
     if let Some(usa) = find_theme("usa") {
         out.push_str(&colorize_line("***ALL US STATES***", usa, ColorMode::Char, 0));
+        out.push(' ');
+    }
+    let proj_count = THEMES
+        .iter()
+        .filter(|t| t.category == ThemeCategory::Project)
+        .count();
+    if let Some(miku) = find_theme("hatsune miku") {
+        out.push_str(&colorize_line(
+            &format!("+ {proj_count} LOCAL PROJECT THEMES (`tgt -list --projects`)"),
+            miku,
+            ColorMode::Char,
+            0,
+        ));
         out.push('\n');
     }
 
     out
 }
 
-pub fn render_all_themes(core_only: bool, states_only: bool) -> String {
+fn filter_matches(cat: ThemeCategory, core_only: bool, states_only: bool, projects_only: bool) -> bool {
+    if !core_only && !states_only && !projects_only {
+        return true;
+    }
+    (core_only && cat == ThemeCategory::Core)
+        || (states_only && cat == ThemeCategory::State)
+        || (projects_only && cat == ThemeCategory::Project)
+}
+
+pub fn render_all_themes(core_only: bool, states_only: bool, projects_only: bool) -> String {
     let mut out = String::from("Examples of all themes:\n\n");
-    for theme in THEMES.iter().filter(|t| match (core_only, states_only) {
-        (true, false) => t.category == ThemeCategory::Core,
-        (false, true) => t.category == ThemeCategory::State,
-        _ => true,
-    }) {
-        let label = if theme.category == ThemeCategory::Core {
-            title_case(theme.name)
-        } else {
+    for theme in THEMES
+        .iter()
+        .filter(|t| filter_matches(t.category, core_only, states_only, projects_only))
+    {
+        let label = if theme.category == ThemeCategory::State {
             theme.name.to_string()
+        } else {
+            title_case(theme.name)
         };
-        let padded = format!("{label:<16}");
+        let padded = format!("{label:<22}");
         let colored_name = colorize_line(&padded, theme, ColorMode::Char, 0);
         let colored_sentence = colorize_line(theme.sentence, theme, ColorMode::Char, 0);
         out.push_str(&format!("{colored_name}: {colored_sentence}\n"));
@@ -128,17 +150,40 @@ pub fn render_all_themes(core_only: bool, states_only: bool) -> String {
     out
 }
 
-pub fn render_list(core_only: bool, states_only: bool) -> String {
+pub fn render_list(core_only: bool, states_only: bool, projects_only: bool) -> String {
     let mut out = String::new();
-    for theme in THEMES.iter().filter(|t| match (core_only, states_only) {
-        (true, false) => t.category == ThemeCategory::Core,
-        (false, true) => t.category == ThemeCategory::State,
-        _ => true,
-    }) {
+    for theme in THEMES
+        .iter()
+        .filter(|t| filter_matches(t.category, core_only, states_only, projects_only))
+    {
         out.push_str(theme.name);
         out.push('\n');
     }
     out
+}
+
+pub fn render_shell_init(shell: &str, theme: &crate::themes::Theme) -> Result<String, String> {
+    let c = theme.colors;
+    let c0 = c[0];
+    let c1 = c.get(1).copied().unwrap_or(c0);
+    let c2 = c.get(2).copied().unwrap_or(c1);
+    let c3 = c.get(3).copied().unwrap_or(c0);
+
+    match shell.trim().to_ascii_lowercase().as_str() {
+        "bash" => Ok(format!(
+            "# Tairy Greene Text prompt theme: {}\n\
+             export PS1=\"\\[\\e[38;5;{c0}m\\]\\u\\[\\e[38;5;{c1}m\\]@\\h:\\[\\e[38;5;{c2}m\\]\\w\\[\\e[38;5;{c3}m\\]\\$ \\[\\e[0m\\]\"\n",
+            theme.name
+        )),
+        "zsh" => Ok(format!(
+            "# Tairy Greene Text prompt theme: {}\n\
+             export PROMPT=\"%F{{{c0}}}%n%F{{{c1}}}@%m:%F{{{c2}}}%~%F{{{c3}}}%# %f\"\n",
+            theme.name
+        )),
+        other => Err(format!(
+            "Unsupported shell '{other}' for --shell-init. Expected 'bash' or 'zsh'."
+        )),
+    }
 }
 
 fn title_case(s: &str) -> String {

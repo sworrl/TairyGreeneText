@@ -9,10 +9,15 @@ pub enum Action {
     List {
         core_only: bool,
         states_only: bool,
+        projects_only: bool,
     },
     All {
         core_only: bool,
         states_only: bool,
+        projects_only: bool,
+    },
+    ShellInit {
+        shell: String,
     },
     GuiColors {
         theme: String,
@@ -58,8 +63,10 @@ where
     let mut mode = ColorMode::Char;
     let mut core_only = false;
     let mut states_only = false;
+    let mut projects_only = false;
     let mut backup = false;
     let mut dir: Option<PathBuf> = None;
+    let mut shell_init: Option<String> = None;
 
     let mut want_help = false;
     let mut want_version = false;
@@ -119,6 +126,16 @@ where
             }
             "--states" | "--state" => {
                 states_only = true;
+            }
+            "--projects" | "--project" => {
+                projects_only = true;
+            }
+            "--shell-init" | "-shell-init" => {
+                i += 1;
+                let val = raw
+                    .get(i)
+                    .ok_or_else(|| "Missing shell name (bash|zsh) after --shell-init.".to_string())?;
+                shell_init = Some(val.clone());
             }
             "--backup" | "-b" => {
                 backup = true;
@@ -207,15 +224,19 @@ where
         Action::GuiColors {
             theme: positional[0].clone(),
         }
+    } else if let Some(shell) = shell_init {
+        Action::ShellInit { shell }
     } else if want_all {
         Action::All {
             core_only,
             states_only,
+            projects_only,
         }
     } else if want_list {
         Action::List {
             core_only,
             states_only,
+            projects_only,
         }
     } else if want_install {
         Action::Install { dir }

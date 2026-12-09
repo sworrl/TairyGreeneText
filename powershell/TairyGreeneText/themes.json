@@ -1,10 +1,11 @@
 {
-  "version": "3.0.0",
+  "version": "3.1.0",
   "codename": "Maximum Yelling!",
   "themes": [
     {
       "name": "fire",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         196,
@@ -13,13 +14,14 @@
         214,
         220,
         226,
-        232
+        229
       ],
       "sentence": "This text is on FIRE!"
     },
     {
       "name": "ice",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         81,
@@ -35,6 +37,7 @@
     {
       "name": "earth",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         28,
@@ -50,21 +53,23 @@
     {
       "name": "rainbow",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         196,
         208,
         226,
         46,
-        21,
+        33,
         93,
-        99
+        135
       ],
       "sentence": "A spectrum of sensational colors!"
     },
     {
       "name": "forest",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         22,
@@ -80,6 +85,7 @@
     {
       "name": "ocean",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         27,
@@ -95,6 +101,7 @@
     {
       "name": "seafoam",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         120,
@@ -109,20 +116,22 @@
     {
       "name": "usa",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         196,
-        15,
-        21,
-        197,
         231,
-        199
+        27,
+        160,
+        231,
+        33
       ],
       "sentence": "Red, white, and blue-tiful!"
     },
     {
       "name": "easter",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         213,
@@ -137,6 +146,7 @@
     {
       "name": "fart",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         130,
@@ -151,10 +161,11 @@
     {
       "name": "sprite",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         118,
-        15,
+        231,
         46,
         121,
         119,
@@ -165,70 +176,75 @@
     {
       "name": "pepsi",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        4,
-        15,
-        9,
-        15,
-        4,
-        9
+        27,
+        231,
+        196,
+        231,
+        33,
+        196
       ],
       "sentence": "The choice of a new generation of colors."
     },
     {
       "name": "windows 98",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        27,
+        30,
+        37,
+        250,
+        196,
+        40,
         33,
-        39,
-        45,
-        51,
-        57,
-        63
+        226
       ],
       "sentence": "Bringing back the colorful memories."
     },
     {
       "name": "windows xp",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         27,
-        15,
-        46,
-        21,
-        81,
+        39,
+        231,
+        40,
         118,
-        39
+        208,
+        81
       ],
       "sentence": "Blissfully colorful."
     },
     {
       "name": "macos",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        15,
-        8,
-        7,
-        109,
-        15,
+        231,
+        250,
+        245,
+        75,
+        231,
         248,
-        109
+        111
       ],
       "sentence": "Think different... colors."
     },
     {
       "name": "xbox",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         46,
-        15,
-        28,
+        231,
+        34,
         46,
         118,
         76
@@ -238,21 +254,23 @@
     {
       "name": "playstation",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        4,
-        15,
-        6,
-        12,
-        4,
-        15,
-        6
+        27,
+        231,
+        39,
+        33,
+        27,
+        231,
+        51
       ],
       "sentence": "For the colorful players."
     },
     {
       "name": "bigfoot",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         130,
@@ -267,20 +285,22 @@
     {
       "name": "dankpods",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         46,
-        130,
-        106,
         118,
-        46,
-        130
+        196,
+        220,
+        84,
+        75
       ],
       "sentence": "These colors are pretty good, not gonna lie."
     },
     {
       "name": "alien",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         78,
@@ -295,6 +315,7 @@
     {
       "name": "mardi gras",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         93,
@@ -309,6 +330,7 @@
     {
       "name": "gunmetal",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         244,
@@ -323,13 +345,14 @@
     {
       "name": "google",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        21,
+        33,
         196,
         226,
-        46,
-        21,
+        40,
+        33,
         196,
         226
       ],
@@ -338,6 +361,7 @@
     {
       "name": "gemini",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         105,
@@ -353,35 +377,38 @@
     {
       "name": "sunset",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         208,
         196,
+        161,
         93,
-        19,
         202,
-        166,
-        124
+        214,
+        135
       ],
       "sentence": "Painting the sky with these colors."
     },
     {
       "name": "mint",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         120,
-        15,
+        231,
         120,
-        15,
+        231,
         118,
-        15
+        231
       ],
       "sentence": "Fresh and cool colors."
     },
     {
       "name": "cyberpunk",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         51,
@@ -396,20 +423,22 @@
     {
       "name": "coffee",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         130,
         230,
-        52,
-        130,
-        230,
-        52
+        94,
+        173,
+        223,
+        136
       ],
       "sentence": "Brewing up some colorful text."
     },
     {
       "name": "strawberry",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         196,
@@ -424,20 +453,22 @@
     {
       "name": "lavender",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         219,
-        15,
+        231,
         219,
-        15,
+        231,
         201,
-        15
+        231
       ],
       "sentence": "Calming and aromatic colors."
     },
     {
       "name": "neon",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         226,
@@ -452,6 +483,7 @@
     {
       "name": "autumnal",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         172,
@@ -467,6 +499,7 @@
     {
       "name": "70s",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         130,
@@ -482,6 +515,7 @@
     {
       "name": "80s",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         201,
@@ -489,7 +523,7 @@
         226,
         118,
         207,
-        15,
+        231,
         198
       ],
       "sentence": "Totally radical colors!"
@@ -497,52 +531,56 @@
     {
       "name": "90s",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        88,
-        91,
-        64,
-        103,
-        139,
-        15,
-        58
+        37,
+        93,
+        199,
+        231,
+        43,
+        135,
+        226
       ],
       "sentence": "Everything's all that and a bag of colorful chips!"
     },
     {
       "name": "darkness",
       "category": "core",
+      "source": "tgt",
       "dark": true,
       "colors": [
-        8,
-        16,
+        240,
+        244,
         238,
-        52,
-        244
+        124,
+        248
       ],
       "sentence": "Embrace the absence of bright colors."
     },
     {
       "name": "midnight",
       "category": "core",
+      "source": "tgt",
       "dark": true,
       "colors": [
-        17,
-        23,
-        29,
-        54,
-        60
+        24,
+        30,
+        60,
+        97,
+        67
       ],
       "sentence": "The deep hues of night."
     },
     {
       "name": "shadow",
       "category": "core",
+      "source": "tgt",
       "dark": true,
       "colors": [
-        232,
         238,
-        244,
+        242,
+        246,
         250,
         254
       ],
@@ -551,38 +589,41 @@
     {
       "name": "obsidian",
       "category": "core",
+      "source": "tgt",
       "dark": true,
       "colors": [
-        16,
-        23,
-        29,
-        52,
-        58
+        239,
+        24,
+        30,
+        95,
+        66
       ],
       "sentence": "Dark and glassy colors."
     },
     {
       "name": "nightsky",
       "category": "core",
+      "source": "tgt",
       "dark": true,
       "colors": [
-        17,
-        54,
-        60,
-        96,
-        102
+        25,
+        61,
+        97,
+        103,
+        146
       ],
       "sentence": "A colorful canopy of stars."
     },
     {
       "name": "deepsea",
       "category": "core",
+      "source": "tgt",
       "dark": true,
       "colors": [
-        16,
         23,
-        29,
-        35,
+        24,
+        30,
+        36,
         39
       ],
       "sentence": "Mysteries in the colorful depths."
@@ -590,6 +631,7 @@
     {
       "name": "tairy greene",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         226,
@@ -604,19 +646,21 @@
     {
       "name": "beef floater",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         130,
         196,
         130,
         196,
-        15
+        231
       ],
       "sentence": "Float on in a sea of color."
     },
     {
       "name": "diarrhea times",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         106,
@@ -630,11 +674,12 @@
     {
       "name": "pills",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        15,
+        231,
         220,
-        15,
+        231,
         220,
         196
       ],
@@ -643,17 +688,20 @@
     {
       "name": "wet asphalt",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
-        8,
-        236,
-        244
+        244,
+        238,
+        248,
+        242
       ],
       "sentence": "The shimmering colors of the street."
     },
     {
       "name": "tv static",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         255,
@@ -667,6 +715,7 @@
     {
       "name": "grape soda",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         93,
@@ -679,6 +728,7 @@
     {
       "name": "lime jello",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         118,
@@ -691,6 +741,7 @@
     {
       "name": "blue raspberry",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         27,
@@ -702,6 +753,7 @@
     {
       "name": "cotton candy",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         219,
@@ -713,6 +765,7 @@
     {
       "name": "circuit board",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         28,
@@ -724,6 +777,7 @@
     {
       "name": "toxic waste",
       "category": "core",
+      "source": "tgt",
       "dark": false,
       "colors": [
         118,
@@ -735,6 +789,7 @@
     {
       "name": "Alabama",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         160,
@@ -748,6 +803,7 @@
     {
       "name": "Alaska",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         33,
@@ -761,19 +817,21 @@
     {
       "name": "Arizona",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         196,
-        202,
-        255,
-        214,
-        22
+        208,
+        220,
+        27,
+        33
       ],
       "sentence": "Ditat Deus (God Enriches)"
     },
     {
       "name": "Arkansas",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         196,
@@ -787,32 +845,35 @@
     {
       "name": "California",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        255,
-        249,
+        231,
         196,
-        226,
-        178
+        130,
+        34,
+        220
       ],
       "sentence": "Eureka (I Have Found It)"
     },
     {
       "name": "Colorado",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
-        39,
+        33,
         231,
-        226,
-        166
+        220,
+        196
       ],
       "sentence": "Nil Sine Numine (Nothing Without Providence)"
     },
     {
       "name": "Connecticut",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -826,19 +887,21 @@
     {
       "name": "Delaware",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        100,
-        106,
-        226,
-        231,
-        255
+        31,
+        38,
+        180,
+        222,
+        231
       ],
       "sentence": "Liberty and Independence"
     },
     {
       "name": "Florida",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         208,
@@ -852,19 +915,21 @@
     {
       "name": "Georgia",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         216,
         217,
-        218,
         223,
-        15
+        231,
+        209
       ],
       "sentence": "Wisdom, Justice, Moderation"
     },
     {
       "name": "Hawaii",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         196,
@@ -880,6 +945,7 @@
     {
       "name": "Idaho",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -893,10 +959,11 @@
     {
       "name": "Illinois",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        21,
         27,
+        33,
         231,
         249,
         255
@@ -906,6 +973,7 @@
     {
       "name": "Indiana",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -919,6 +987,7 @@
     {
       "name": "Iowa",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -933,6 +1002,7 @@
     {
       "name": "Kansas",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -946,6 +1016,7 @@
     {
       "name": "Kentucky",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         33,
@@ -959,6 +1030,7 @@
     {
       "name": "Louisiana",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -972,6 +1044,7 @@
     {
       "name": "Maine",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -986,22 +1059,24 @@
     {
       "name": "Maryland",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        255,
-        249,
-        166,
-        172,
-        208
+        220,
+        214,
+        196,
+        231,
+        244
       ],
       "sentence": "Fatti Maschii, Parole Femine (Manly Deeds, Womanly Words)"
     },
     {
       "name": "Massachusetts",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        21,
+        27,
         39,
         231,
         249,
@@ -1012,6 +1087,7 @@
     {
       "name": "Michigan",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         33,
@@ -1025,32 +1101,35 @@
     {
       "name": "Minnesota",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        21,
-        45,
+        25,
+        39,
+        81,
         231,
-        249,
-        255
+        252
       ],
       "sentence": "L'Étoile du Nord (The Star of the North)"
     },
     {
       "name": "Mississippi",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
+        27,
         196,
-        203,
-        226,
+        220,
         231,
-        255
+        33
       ],
       "sentence": "Virtute et Armis (By Valor and Arms)"
     },
     {
       "name": "Missouri",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         196,
@@ -1065,6 +1144,7 @@
     {
       "name": "Montana",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         226,
@@ -1078,6 +1158,7 @@
     {
       "name": "Nebraska",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         226,
@@ -1091,6 +1172,7 @@
     {
       "name": "Nevada",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1105,6 +1187,7 @@
     {
       "name": "New Hampshire",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1118,19 +1201,21 @@
     {
       "name": "New Jersey",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        160,
-        167,
-        226,
-        178,
-        184
+        180,
+        222,
+        27,
+        33,
+        223
       ],
       "sentence": "Liberty and Prosperity"
     },
     {
       "name": "New Mexico",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         220,
@@ -1144,6 +1229,7 @@
     {
       "name": "New York",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1157,6 +1243,7 @@
     {
       "name": "North Carolina",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         196,
@@ -1171,6 +1258,7 @@
     {
       "name": "North Dakota",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1184,6 +1272,7 @@
     {
       "name": "Ohio",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         160,
@@ -1198,6 +1287,7 @@
     {
       "name": "Oklahoma",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1212,19 +1302,21 @@
     {
       "name": "Oregon",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        24,
-        30,
+        27,
+        33,
+        220,
         226,
-        231,
-        255
+        231
       ],
       "sentence": "Alis Volat Propriis (She Flies With Her Own Wings)"
     },
     {
       "name": "Pennsylvania",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1238,6 +1330,7 @@
     {
       "name": "Rhode Island",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1251,19 +1344,21 @@
     {
       "name": "South Carolina",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
+        25,
+        27,
+        33,
         231,
-        249,
-        255,
-        160,
-        161
+        252
       ],
       "sentence": "Dum Spiro Spero (While I Breathe, I Hope) and Animis Opibusque Parati (Prepared in Mind and Resources)"
     },
     {
       "name": "South Dakota",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1277,6 +1372,7 @@
     {
       "name": "Tennessee",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         160,
@@ -1291,6 +1387,7 @@
     {
       "name": "Texas",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1305,20 +1402,21 @@
     {
       "name": "Utah",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
-        39,
-        226,
-        178,
-        196,
-        231
+        231,
+        160,
+        220,
+        33
       ],
       "sentence": "Industry"
     },
     {
       "name": "Vermont",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1332,6 +1430,7 @@
     {
       "name": "Virginia",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1345,6 +1444,7 @@
     {
       "name": "Washington",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         22,
@@ -1359,6 +1459,7 @@
     {
       "name": "West Virginia",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         27,
@@ -1372,19 +1473,21 @@
     {
       "name": "Wisconsin",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
-        160,
-        161,
+        27,
+        33,
+        220,
         231,
-        249,
-        255
+        160
       ],
       "sentence": "Forward"
     },
     {
       "name": "Wyoming",
       "category": "state",
+      "source": "us-states",
       "dark": false,
       "colors": [
         196,
@@ -1395,6 +1498,2212 @@
         27
       ],
       "sentence": "Equal Rights"
+    },
+    {
+      "name": "anus carbon",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        214,
+        75,
+        78,
+        204,
+        141,
+        205,
+        43,
+        220,
+        149
+      ],
+      "sentence": "ANUS Carbon dark palette."
+    },
+    {
+      "name": "gwot",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        180,
+        138,
+        101,
+        137,
+        66,
+        145,
+        247
+      ],
+      "sentence": "GWOT DCU desert camo palette."
+    },
+    {
+      "name": "matrix",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        47,
+        157,
+        203,
+        28,
+        231
+      ],
+      "sentence": "Follow the digital rain."
+    },
+    {
+      "name": "terminal crt",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        83,
+        107,
+        150,
+        186,
+        228,
+        215,
+        209,
+        167,
+        204
+      ],
+      "sentence": "Phosphor green CRT glow."
+    },
+    {
+      "name": "dayman",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        220,
+        214,
+        35,
+        160,
+        69,
+        63,
+        99
+      ],
+      "sentence": "Champion of the Sun."
+    },
+    {
+      "name": "vaporware",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        198,
+        168,
+        86,
+        195,
+        225,
+        216,
+        205,
+        92
+      ],
+      "sentence": "Aesthetic sunset grid."
+    },
+    {
+      "name": "sonic 1",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        32,
+        34,
+        130,
+        58,
+        220,
+        27,
+        196,
+        46
+      ],
+      "sentence": "Green Hill Zone."
+    },
+    {
+      "name": "sonic 2",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        33,
+        220,
+        81,
+        208,
+        69,
+        167,
+        46
+      ],
+      "sentence": "Emerald Hill Zone."
+    },
+    {
+      "name": "sonic 3",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        34,
+        166,
+        33,
+        220,
+        202,
+        135,
+        117
+      ],
+      "sentence": "Angel Island Zone."
+    },
+    {
+      "name": "chemical plant",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        214,
+        164,
+        238,
+        197,
+        208,
+        129,
+        51
+      ],
+      "sentence": "Chemical Plant Zone."
+    },
+    {
+      "name": "kentucky ballistics",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        64,
+        107,
+        189,
+        125,
+        130,
+        214
+      ],
+      "sentence": "Stick a thumb in it."
+    },
+    {
+      "name": "qxir",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        198,
+        91,
+        63,
+        81
+      ],
+      "sentence": "Tales from the bottle."
+    },
+    {
+      "name": "action retro",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        214,
+        172,
+        230,
+        94,
+        236
+      ],
+      "sentence": "Amber CRT and vintage Mac."
+    },
+    {
+      "name": "lgr",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        181,
+        101,
+        249,
+        95,
+        240
+      ],
+      "sentence": "Woodgrain and beige nostalgia."
+    },
+    {
+      "name": "periscope films",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        180,
+        238,
+        95,
+        254
+      ],
+      "sentence": "Archival 16mm film reel."
+    },
+    {
+      "name": "saveitforparts",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        253,
+        180,
+        101,
+        95,
+        237
+      ],
+      "sentence": "Garage workshop salvage."
+    },
+    {
+      "name": "techmoan",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        220,
+        162,
+        51,
+        35,
+        231
+      ],
+      "sentence": "80s hi-fi and obsolete formats."
+    },
+    {
+      "name": "posy",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        210,
+        150,
+        221,
+        116,
+        183
+      ],
+      "sentence": "Watercolor motion studies."
+    },
+    {
+      "name": "plainly difficult",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        241,
+        247,
+        240,
+        253,
+        250
+      ],
+      "sentence": "Industrial disaster archive."
+    },
+    {
+      "name": "survivorman boreal",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        94,
+        160,
+        186,
+        246,
+        255,
+        240
+      ],
+      "sentence": "Seven days in the boreal forest."
+    },
+    {
+      "name": "survivorman kalahari",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        208,
+        144,
+        123,
+        59,
+        229
+      ],
+      "sentence": "Seven days in the Kalahari."
+    },
+    {
+      "name": "memoria",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        23,
+        199,
+        215,
+        95,
+        254,
+        252
+      ],
+      "sentence": "Memoria - The Sound of Color."
+    },
+    {
+      "name": "aqua teen",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        220,
+        82,
+        201,
+        94,
+        255,
+        236
+      ],
+      "sentence": "Jersey grime and 8-bit invaders."
+    },
+    {
+      "name": "sealab 2021",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        23,
+        227,
+        241,
+        74,
+        251,
+        31
+      ],
+      "sentence": "Sub-aquatic bureaucracy."
+    },
+    {
+      "name": "metalocalypse",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        60,
+        172,
+        95,
+        250
+      ],
+      "sentence": "Blacker than the blackest black."
+    },
+    {
+      "name": "venture bros",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        62,
+        96,
+        184,
+        215,
+        231,
+        189
+      ],
+      "sentence": "Retrofuturist super-science."
+    },
+    {
+      "name": "harvey birdman",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        24,
+        160,
+        125,
+        221,
+        224
+      ],
+      "sentence": "Hanna-Barbera legal surrealism."
+    },
+    {
+      "name": "brak show",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        68,
+        217,
+        236,
+        208,
+        237,
+        253
+      ],
+      "sentence": "Interstellar suburbia."
+    },
+    {
+      "name": "space ghost",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        226,
+        83,
+        209,
+        196,
+        231
+      ],
+      "sentence": "Public access punk talk show."
+    },
+    {
+      "name": "chrono trigger",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        161,
+        67,
+        249,
+        22,
+        255,
+        237
+      ],
+      "sentence": "Epochs of 16-bit color."
+    },
+    {
+      "name": "final fantasy vi",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        227,
+        67,
+        231,
+        237,
+        253,
+        23
+      ],
+      "sentence": "Magitek and melancholy."
+    },
+    {
+      "name": "earthbound",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        107,
+        210,
+        196,
+        144,
+        231,
+        23
+      ],
+      "sentence": "Psychedelic Americana."
+    },
+    {
+      "name": "secret of mana",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        63,
+        160,
+        220,
+        236,
+        254,
+        23
+      ],
+      "sentence": "Verdant Mana world."
+    },
+    {
+      "name": "link to the past",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        22,
+        142,
+        236,
+        25,
+        231,
+        237
+      ],
+      "sentence": "Light and Dark World."
+    },
+    {
+      "name": "super metroid",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        202,
+        226,
+        61,
+        65,
+        246,
+        237
+      ],
+      "sentence": "Zebes isolation."
+    },
+    {
+      "name": "mega man x",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        32,
+        202,
+        221,
+        81,
+        153,
+        237
+      ],
+      "sentence": "Cybernetic Maverick Hunter."
+    },
+    {
+      "name": "super mario world",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        196,
+        226,
+        46,
+        231,
+        73
+      ],
+      "sentence": "Dinosaur Land."
+    },
+    {
+      "name": "donkey kong country",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        58,
+        160,
+        94,
+        222,
+        22
+      ],
+      "sentence": "Pre-rendered jungle."
+    },
+    {
+      "name": "contra iii",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        57,
+        208,
+        217,
+        160,
+        231
+      ],
+      "sentence": "Arcade Alien Wars."
+    },
+    {
+      "name": "street fighter ii",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        255,
+        25,
+        71,
+        160,
+        231,
+        237
+      ],
+      "sentence": "World Warrior."
+    },
+    {
+      "name": "castlevania sotn",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        237,
+        136,
+        125,
+        239,
+        189
+      ],
+      "sentence": "Gothic symphony of the night."
+    },
+    {
+      "name": "axelay",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        25,
+        202,
+        76,
+        137,
+        231,
+        239
+      ],
+      "sentence": "16-bit mecha shmup."
+    },
+    {
+      "name": "f zero",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        33,
+        198,
+        142,
+        220,
+        255,
+        237
+      ],
+      "sentence": "High-speed Mute City."
+    },
+    {
+      "name": "star fox",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        249,
+        83,
+        236,
+        237,
+        255,
+        240
+      ],
+      "sentence": "Super FX polygon squadron."
+    },
+    {
+      "name": "cyber lip",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        237,
+        220,
+        205,
+        250,
+        240
+      ],
+      "sentence": "Neo Geo run-and-gun."
+    },
+    {
+      "name": "blazing lazers",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        202,
+        127,
+        45,
+        203,
+        255,
+        238
+      ],
+      "sentence": "TurboGrafx-16 shmup."
+    },
+    {
+      "name": "actraiser",
+      "category": "project",
+      "source": "anus",
+      "dark": false,
+      "colors": [
+        246,
+        184,
+        125,
+        78,
+        252,
+        61
+      ],
+      "sentence": "Divine intervention."
+    },
+    {
+      "name": "corset obsidian",
+      "category": "project",
+      "source": "assemview",
+      "dark": true,
+      "colors": [
+        255,
+        168,
+        81,
+        80,
+        221,
+        141
+      ],
+      "sentence": "AssemView obsidian debugger theme."
+    },
+    {
+      "name": "tokyo night",
+      "category": "project",
+      "source": "assemview",
+      "dark": true,
+      "colors": [
+        111,
+        141,
+        117,
+        149,
+        179,
+        210
+      ],
+      "sentence": "Tokyo Night neon dark palette."
+    },
+    {
+      "name": "catppuccin mocha",
+      "category": "project",
+      "source": "assemview",
+      "dark": true,
+      "colors": [
+        183,
+        111,
+        116,
+        151,
+        223,
+        211
+      ],
+      "sentence": "Catppuccin Mocha pastel dark."
+    },
+    {
+      "name": "gruvbox dark",
+      "category": "project",
+      "source": "assemview",
+      "dark": true,
+      "colors": [
+        203,
+        214,
+        142,
+        108,
+        208
+      ],
+      "sentence": "Gruvbox retro warm dark."
+    },
+    {
+      "name": "nord",
+      "category": "project",
+      "source": "assemview",
+      "dark": true,
+      "colors": [
+        110,
+        109,
+        67,
+        144,
+        186,
+        131
+      ],
+      "sentence": "Arctic north-bluish palette."
+    },
+    {
+      "name": "high contrast",
+      "category": "project",
+      "source": "assemview",
+      "dark": false,
+      "colors": [
+        231,
+        51,
+        226,
+        46,
+        213,
+        203
+      ],
+      "sentence": "Maximum contrast terminal palette."
+    },
+    {
+      "name": "frutiger aero",
+      "category": "project",
+      "source": "slap",
+      "dark": false,
+      "colors": [
+        75,
+        45,
+        43,
+        78,
+        214,
+        231
+      ],
+      "sentence": "SLAP Frutiger Aero glass and sky."
+    },
+    {
+      "name": "tetra",
+      "category": "project",
+      "source": "tetra",
+      "dark": false,
+      "colors": [
+        173,
+        66,
+        108,
+        252,
+        167,
+        179
+      ],
+      "sentence": "Tetra ochre, steel, and parchment."
+    },
+    {
+      "name": "blade runner",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        33,
+        161,
+        237
+      ],
+      "sentence": "Tyrell pyramid amber, misty rain cyan, and hologram magenta noir."
+    },
+    {
+      "name": "neo tokyo",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        93,
+        214
+      ],
+      "sentence": "Akira motorcycle laser red, speed blur violet, and exhaust amber."
+    },
+    {
+      "name": "synthwave",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        198,
+        93,
+        208,
+        51
+      ],
+      "sentence": "Retrowave sunset pink, horizon deep purple, solar orange, and grid cyan."
+    },
+    {
+      "name": "deus ex",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        214,
+        59,
+        220,
+        58
+      ],
+      "sentence": "Human Revolution cybernetic gold, carbon fiber black, and neural amber."
+    },
+    {
+      "name": "tron",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        51,
+        27,
+        231
+      ],
+      "sentence": "Identity disk electric cyan, lightcycle cobalt, and core laser white."
+    },
+    {
+      "name": "ghost in the shell",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        48,
+        33,
+        93,
+        23
+      ],
+      "sentence": "Cyborg optic green, neural connection blue, and deep ghost purple."
+    },
+    {
+      "name": "event horizon",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        91,
+        202,
+        214
+      ],
+      "sentence": "Gravitational singularity violet, accretion disk plasma, and void black."
+    },
+    {
+      "name": "hatsune miku",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        51,
+        198,
+        79,
+        231
+      ],
+      "sentence": "Signature #39C5BB Crypton teal, hot magenta hair ribbon, and starlight white."
+    },
+    {
+      "name": "magical mirai",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        79,
+        198,
+        220,
+        23,
+        231
+      ],
+      "sentence": "Official #39C5BB arena penlight sea, golden laser flares, and spotlight white."
+    },
+    {
+      "name": "senbonzakura",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        218,
+        161,
+        179,
+        59,
+        79
+      ],
+      "sentence": "KuroUsa-P Taisho sakura pink, cherry crimson, imperial brass gold, and jet black."
+    },
+    {
+      "name": "world is mine",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        162,
+        220,
+        255,
+        79
+      ],
+      "sentence": "ryo/supercell royal velvet rose, princess crown gold, and strawberry cream."
+    },
+    {
+      "name": "disappearance of miku",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        79,
+        92,
+        197,
+        231
+      ],
+      "sentence": "cosMo@Bousou-P 240BPM buffer overflow glitch: fading teal, memory error violet & alert red."
+    },
+    {
+      "name": "sand planet",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        144,
+        130,
+        79,
+        237,
+        180
+      ],
+      "sentence": "Hachi/Kenshi Yonezu post-apocalyptic dune sand, weathered rust, and relic turquoise."
+    },
+    {
+      "name": "melt",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        116,
+        217,
+        231,
+        79,
+        195
+      ],
+      "sentence": "ryo/supercell romantic winter pastel sky blue, blushing cherry pink, and pure snow."
+    },
+    {
+      "name": "rolling girl",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        59,
+        79,
+        61,
+        254
+      ],
+      "sentence": "wowaka chalkboard monochrome noir, bruised indigo, and resilient teal perseverance."
+    },
+    {
+      "name": "deep sea girl",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        44,
+        79,
+        62,
+        195
+      ],
+      "sentence": "Yuuyu-P 1,000m abyssal midnight indigo, bioluminescent teal, and surface sunbeams."
+    },
+    {
+      "name": "vampire",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        198,
+        231,
+        79
+      ],
+      "sentence": "DECO*27 gothic cyber-pop blood cherry, seductive hot magenta, and phantom dark violet."
+    },
+    {
+      "name": "god ish",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        51,
+        198,
+        231
+      ],
+      "sentence": "PinocchioP satirical golden halo, mocking acid cyan, and cynical plastic pink."
+    },
+    {
+      "name": "ghost rule",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        27,
+        79,
+        254,
+        237,
+        231
+      ],
+      "sentence": "DECO*27 electric ghost blue, spirit turquoise echoes, and monochrome static."
+    },
+    {
+      "name": "crypton six",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        79,
+        214,
+        220,
+        217,
+        160,
+        27
+      ],
+      "sentence": "Full Crypton chorus: Miku Teal, Rin Orange, Len Yellow, Luka Pink, MEIKO Red & KAITO Blue."
+    },
+    {
+      "name": "project diva",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        51,
+        198,
+        220,
+        92
+      ],
+      "sentence": "Arcade rhythm game fever pink, note cyan, and perfect gold bursts."
+    },
+    {
+      "name": "miku expo",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        79,
+        205,
+        39
+      ],
+      "sentence": "Stadium glowstick synchronized sea of teal, chorus pink, and deep stage blue."
+    },
+    {
+      "name": "popipo",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        46,
+        208,
+        197,
+        226,
+        79
+      ],
+      "sentence": "Lamaze-P hypnotic hyper-energy: vegetable lime green, carrot orange, tomato crimson, and bubbly yellow."
+    },
+    {
+      "name": "electric angel",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        79,
+        99,
+        231,
+        51
+      ],
+      "sentence": "Yasuo-P transceiver stars: sparkling Crypton teal, cosmic transmission violet, and pure radio wave white."
+    },
+    {
+      "name": "meltdown",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        202,
+        196,
+        59,
+        231
+      ],
+      "sentence": "iroha/Rin nuclear core meltdown: radioactive yellow, thermal core orange, warning crimson, and graphite black."
+    },
+    {
+      "name": "kokoro",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        250,
+        220,
+        214,
+        231,
+        236
+      ],
+      "sentence": "Toraboruta-P robot awakening: steel zinc silver, warm golden emotion heart, and glowing soul amber."
+    },
+    {
+      "name": "evangelion 01",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        238,
+        46,
+        208
+      ],
+      "sentence": "Iconic EVA-01 deep armor purple, fluorescent lime green, and berserk orange."
+    },
+    {
+      "name": "evangelion 02",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        160,
+        214,
+        220
+      ],
+      "sentence": "Asuka Langley flame crimson red, armor solar orange, and sync rate gold."
+    },
+    {
+      "name": "sailor moon",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        218,
+        221,
+        183,
+        231
+      ],
+      "sentence": "Moonlight silver prism, rose pink, tiara gold, and magical starlight sparkles."
+    },
+    {
+      "name": "akira",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        231,
+        220
+      ],
+      "sentence": "High-octane motorcycle chassis red, decal white, and screeching sparks gold."
+    },
+    {
+      "name": "spirited away",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        208,
+        44,
+        205
+      ],
+      "sentence": "Spirited bathhouse paper lantern gold, Haku river dragon teal, and Chihiro pink."
+    },
+    {
+      "name": "jojo",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        197,
+        220
+      ],
+      "sentence": "Gothic menacing purple, Stand aura radiant gold, and vibrant action pink."
+    },
+    {
+      "name": "tokyo ghoul",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        160,
+        197,
+        59
+      ],
+      "sentence": "Kakugan glowing crimson iris, Rize kagune tendril violet, and centipede black."
+    },
+    {
+      "name": "aurora borealis",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        48,
+        45,
+        92,
+        23
+      ],
+      "sentence": "Dancing celestial curtains of emerald green, glacial cyan, and solar violet."
+    },
+    {
+      "name": "bioluminescence",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        49,
+        93,
+        25,
+        48
+      ],
+      "sentence": "Glowing phytoplankton cyan, translucent jellyfish violet, and reef marine."
+    },
+    {
+      "name": "monsoon",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        238,
+        231,
+        39
+      ],
+      "sentence": "Dark slate storm clouds, torrential rain blue, and blinding lightning strikes."
+    },
+    {
+      "name": "sakura",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        218,
+        205,
+        255,
+        182
+      ],
+      "sentence": "Drifting cherry blossom petals, fresh spring rose, and blossom dew white."
+    },
+    {
+      "name": "frozen tundra",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        195,
+        39,
+        231,
+        116
+      ],
+      "sentence": "Glacial ice frost, permafrost deep blue, and shimmering blizzard white."
+    },
+    {
+      "name": "volcanic magma",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        208,
+        214
+      ],
+      "sentence": "Molten lava red, glowing fissure basalt orange, and hardened obsidian crust."
+    },
+    {
+      "name": "solar flare",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        231,
+        220,
+        202,
+        208
+      ],
+      "sentence": "Coronal mass ejection core white, plasma gold, and solar prominence flare."
+    },
+    {
+      "name": "bamboo forest",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        29,
+        120,
+        231,
+        71
+      ],
+      "sentence": "Soothing sea green bamboo stalks, fresh lime shoots, and morning mist."
+    },
+    {
+      "name": "half life",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        45,
+        82,
+        59
+      ],
+      "sentence": "HEV Mark V suit hazard orange, gravity gun electric blue, and Xen green."
+    },
+    {
+      "name": "portal",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        33,
+        202,
+        255
+      ],
+      "sentence": "Testing chamber portal blue and portal orange continuous crossfade loop."
+    },
+    {
+      "name": "zelda triforce",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        27,
+        48,
+        231
+      ],
+      "sentence": "Sacred Triforce radiant gold, Master Sword azure, and fairy sparkle green."
+    },
+    {
+      "name": "metroid prime",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        47,
+        51
+      ],
+      "sentence": "Samus Aran Varia suit orange, visor lime green, and Phazon hazard cyan."
+    },
+    {
+      "name": "halo cortana",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        27,
+        93,
+        51
+      ],
+      "sentence": "Smart AI holographic cobalt blue, hardlight purple, and data stream aqua."
+    },
+    {
+      "name": "elden ring",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        214,
+        250,
+        236
+      ],
+      "sentence": "Site of Grace radiant gold, Erdtree amber leaf glow, and Tarnished silver."
+    },
+    {
+      "name": "witcher",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        220,
+        33
+      ],
+      "sentence": "Igni fire red, Quen golden shield barrier, and Aard kinetic sapphire pulse."
+    },
+    {
+      "name": "mass effect",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        33,
+        196,
+        254
+      ],
+      "sentence": "Paragon righteous azure blue and Renegade ruthless blood red binary choice."
+    },
+    {
+      "name": "doom slayer",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        58,
+        202
+      ],
+      "sentence": "Argent energy inferno red, Praetor suit olive drab, and Crucible blade fire."
+    },
+    {
+      "name": "skyrim",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        92,
+        39,
+        178
+      ],
+      "sentence": "Sovngarde starry nebula purple, Unrelenting Force frost blue, and ancient gold."
+    },
+    {
+      "name": "supernova",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        231,
+        93,
+        197
+      ],
+      "sentence": "Stellar core collapse blinding white, expanding nebula violet, and shockwave pink."
+    },
+    {
+      "name": "gargantua",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        214,
+        59
+      ],
+      "sentence": "Photon sphere gravitational lens orange, accretion gold, and event horizon."
+    },
+    {
+      "name": "pulsar",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        51,
+        231,
+        33
+      ],
+      "sentence": "Magnetic pole jet strobe, relativistic electron beam, and vacuum indigo."
+    },
+    {
+      "name": "andromeda",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        170,
+        62,
+        51
+      ],
+      "sentence": "Spiral galaxy interstellar dust orchid pink, galactic arm royal blue, and core."
+    },
+    {
+      "name": "blood moon",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        166,
+        202,
+        166
+      ],
+      "sentence": "Total lunar eclipse deep terracotta red, copper atmospheric shadow, and void."
+    },
+    {
+      "name": "meteor shower",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        231,
+        51,
+        208,
+        23
+      ],
+      "sentence": "Atmospheric streak white, ionized gas trail cyan, and burning fireball sparks."
+    },
+    {
+      "name": "quantum",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        51,
+        93
+      ],
+      "sentence": "Spooky action-at-a-distance spin-up magenta and spin-down cyan superposition."
+    },
+    {
+      "name": "dark matter",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        92,
+        92,
+        92
+      ],
+      "sentence": "Cosmic filament gravitational web indigo, deep space void, and violet lensing."
+    },
+    {
+      "name": "crab nebula",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        48,
+        202,
+        39
+      ],
+      "sentence": "Supernova pulsar green, expanding filament orange, and high-energy x-ray blue."
+    },
+    {
+      "name": "cosmic microwave",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        27,
+        220,
+        36
+      ],
+      "sentence": "Relic Big Bang primordial radiation temperature map red, cold blue, and gold."
+    },
+    {
+      "name": "miami vice",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        51,
+        198,
+        220,
+        24
+      ],
+      "sentence": "1980s South Beach turquoise ocean wave, flamingo pink, and art deco gold."
+    },
+    {
+      "name": "las vegas",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        47,
+        197,
+        199
+      ],
+      "sentence": "Flashing casino marquee gold, lucky craps emerald, and roulette wheel red."
+    },
+    {
+      "name": "hong kong",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        45,
+        214
+      ],
+      "sentence": "Kowloon wet street reflections, restaurant neon pink, sign cyan, and amber."
+    },
+    {
+      "name": "lofi",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        137,
+        62,
+        67,
+        238
+      ],
+      "sentence": "Cozy warm sepia, vinyl crackle purple dust, and peaceful rainy window blue."
+    },
+    {
+      "name": "darksynth",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        202,
+        197
+      ],
+      "sentence": "Brutal distorted darksynth blood crimson, obsidian purple, and fire red."
+    },
+    {
+      "name": "future funk",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        205,
+        51,
+        220,
+        92
+      ],
+      "sentence": "City pop sparkling pastel pink, disco mirrorball teal, and champagne gold."
+    },
+    {
+      "name": "acid techno",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        190,
+        82,
+        48
+      ],
+      "sentence": "Underground warehouse 303 squelch fluorescent lime and strobe acid green."
+    },
+    {
+      "name": "dead mall",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        37,
+        223,
+        255,
+        116
+      ],
+      "sentence": "Atrium fountain teal, sun-bleached peach tile, and soft pastel lavender."
+    },
+    {
+      "name": "hyperpop",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        198,
+        51,
+        220,
+        92
+      ],
+      "sentence": "Max-energy bubblegum hot pink, super-saturated teal, and high-speed glitch."
+    },
+    {
+      "name": "ambient meditation",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        60,
+        37,
+        255
+      ],
+      "sentence": "Singing bowl deep indigo, healing chakra aqua, and serene lavender white."
+    },
+    {
+      "name": "bocconotto",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        221,
+        231,
+        173
+      ],
+      "sentence": "Authentic Apulian shortcrust pastry gold, dark amarena cherry, and sugar dust."
+    },
+    {
+      "name": "pistacchio",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        113,
+        230,
+        173,
+        239
+      ],
+      "sentence": "Creamy Sicilian Bronte pistachio emerald, lemon cream, and waffle cone."
+    },
+    {
+      "name": "espresso",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        236,
+        173,
+        94,
+        223
+      ],
+      "sentence": "Dark roasted Arabica bean brown, thick golden crema, and caramel swirl."
+    },
+    {
+      "name": "matcha",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        65,
+        108,
+        231,
+        237
+      ],
+      "sentence": "Stone-ground ceremonial matcha green, whisked foam, and steamed milk white."
+    },
+    {
+      "name": "boba",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        238,
+        180,
+        94,
+        230
+      ],
+      "sentence": "Chewy black tapioca pearls, Taiwanese sweet milk tea, and brown sugar drizzle."
+    },
+    {
+      "name": "mochi",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        231,
+        236,
+        217
+      ],
+      "sentence": "Ripe sweet strawberry red, soft chewy rice cake white, and sweet red bean."
+    },
+    {
+      "name": "macchiato",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        215,
+        230,
+        238,
+        166
+      ],
+      "sentence": "Buttery warm caramel drizzle, vanilla steamed milk, and dark espresso shot."
+    },
+    {
+      "name": "tiramisu",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        236,
+        230,
+        94
+      ],
+      "sentence": "Bittersweet cocoa powder, rich mascarpone cream, and espresso savoiardi."
+    },
+    {
+      "name": "phoenix",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        208,
+        220,
+        236
+      ],
+      "sentence": "Resurrection flame crimson, rising ember orange, solar gold crest, and ash."
+    },
+    {
+      "name": "atlantis",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        44,
+        67,
+        178,
+        23
+      ],
+      "sentence": "Ancient submerged temple aqua, deep marble blue, and imperial treasure gold."
+    },
+    {
+      "name": "valhalla",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        178,
+        250,
+        62,
+        136
+      ],
+      "sentence": "Norse warriors feast mead gold, polished shield silver, and Odin sky blue."
+    },
+    {
+      "name": "dragon",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        160,
+        202,
+        59,
+        220
+      ],
+      "sentence": "Ancient fire drake scales, furnace inferno breath, and molten gold hoard."
+    },
+    {
+      "name": "enchanted forest",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        77,
+        92,
+        220,
+        48
+      ],
+      "sentence": "Luminescent fae moss green, magical mushroom violet, and fairy dust sparkles."
+    },
+    {
+      "name": "infernal",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        220,
+        202
+      ],
+      "sentence": "Brimstone sulfur yellow, hellfire surging crimson, and blackened obsidian."
+    },
+    {
+      "name": "celestial",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        231,
+        220,
+        116,
+        195
+      ],
+      "sentence": "Divine radiance white, seraphic halo gold, and heavenly cathedral azure."
+    },
+    {
+      "name": "necromancer",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        47,
+        242,
+        22
+      ],
+      "sentence": "Trapped soul jar eerie green, dark spirit smoke, and ancient tombstone grey."
+    },
+    {
+      "name": "eldritch",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        48,
+        23,
+        48
+      ],
+      "sentence": "Non-Euclidean deep indigo, eldritch madness green, and abyssal tentacle purple."
+    },
+    {
+      "name": "alchemy",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        250,
+        220,
+        161
+      ],
+      "sentence": "Elemental mercury silver, philosopher's gold, and ruby red elixir of life."
+    },
+    {
+      "name": "halloween",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        202,
+        46,
+        202
+      ],
+      "sentence": "Flickering carved pumpkin orange, witch cauldron purple, and eerie slime green."
+    },
+    {
+      "name": "christmas",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        28,
+        161,
+        220,
+        231
+      ],
+      "sentence": "Evergreen pine needle green, candy cane ruby red, and treetop star gold."
+    },
+    {
+      "name": "new years",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        250,
+        51,
+        197
+      ],
+      "sentence": "Midnight toast champagne gold, cascading silver sparklers, and firework cyan."
+    },
+    {
+      "name": "valentines",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        161,
+        205,
+        218
+      ],
+      "sentence": "Deep velvet rose red, passionate magenta heart, and gentle blush pink."
+    },
+    {
+      "name": "st patricks",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        28,
+        77,
+        220,
+        22
+      ],
+      "sentence": "Four-leaf clover emerald, Leprechaun lime green, and pot of gold amber."
+    },
+    {
+      "name": "midsummer",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        220,
+        60,
+        154,
+        208
+      ],
+      "sentence": "Nordic solstice golden hour, midnight meadow violet, and dancing fireflies."
+    },
+    {
+      "name": "dia de muertos",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        208,
+        161,
+        45,
+        226
+      ],
+      "sentence": "Cempasúchil marigold orange, sugar skull magenta, and festive papel picado."
+    },
+    {
+      "name": "hanami",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        218,
+        120,
+        231,
+        205
+      ],
+      "sentence": "Gentle falling sakura petals, picnic green grass, and celebration sake white."
+    },
+    {
+      "name": "rio carnival",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        50,
+        220,
+        93
+      ],
+      "sentence": "Dazzling samba plume hot pink, tropical ocean aqua, and parade feather gold."
+    },
+    {
+      "name": "winter solstice",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        23,
+        208,
+        253
+      ],
+      "sentence": "The longest night deep navy blue, crackling hearth ember, and frost silver."
+    },
+    {
+      "name": "mondrian",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        226,
+        231
+      ],
+      "sentence": "Neoplasticism primary cadmium red, cobalt blue, chrome yellow, and black grid."
+    },
+    {
+      "name": "vapor noir",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        240,
+        198,
+        51,
+        59
+      ],
+      "sentence": "1940s detective rain puddle asphalt grey, neon sign magenta, and streetlight."
+    },
+    {
+      "name": "wireframe",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        201,
+        51,
+        198
+      ],
+      "sentence": "Infinite wireframe perspective horizon magenta, cyan road lines, and deep sky."
+    },
+    {
+      "name": "pixel dungeon",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        208,
+        33,
+        220,
+        236
+      ],
+      "sentence": "Retro arcade stone dungeon torch fire, magic mana potion blue, and boss gold."
+    },
+    {
+      "name": "cmyk",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        51,
+        201,
+        226,
+        59
+      ],
+      "sentence": "Offset lithography process Cyan, Magenta, Yellow, and Key Black halftone."
+    },
+    {
+      "name": "oil slick",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        48,
+        33,
+        220,
+        92
+      ],
+      "sentence": "Thin-film optical interference rainbow shifting on dark wet asphalt."
+    },
+    {
+      "name": "kaleidoscope",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        198,
+        50,
+        220,
+        93
+      ],
+      "sentence": "Symmetrical multifaceted crystal prisms rotating through glowing spectrums."
+    },
+    {
+      "name": "crt glitch",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        197,
+        47,
+        27,
+        231
+      ],
+      "sentence": "RGB shadow mask CRT phosphors, VHS horizontal tracking error, and signal noise."
+    },
+    {
+      "name": "prism",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        196,
+        208,
+        226,
+        46,
+        93
+      ],
+      "sentence": "Optical glass light refraction separating pure white into the 7 rainbow bands."
+    },
+    {
+      "name": "arcobocconotto",
+      "category": "project",
+      "source": "arcobocconotto",
+      "dark": false,
+      "colors": [
+        221,
+        198,
+        51,
+        47,
+        93,
+        202
+      ],
+      "sentence": "The Flagship Masterpiece: All 150 LEDs orchestrating a fluid chromatic wave."
     }
   ]
 }

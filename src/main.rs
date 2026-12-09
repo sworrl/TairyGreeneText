@@ -50,15 +50,23 @@ fn run() -> Result<i32, String> {
         Action::All {
             core_only,
             states_only,
+            projects_only,
         } => {
-            print!("{}", help::render_all_themes(core_only, states_only));
+            print!("{}", help::render_all_themes(core_only, states_only, projects_only));
             Ok(0)
         }
         Action::List {
             core_only,
             states_only,
+            projects_only,
         } => {
-            print!("{}", help::render_list(core_only, states_only));
+            print!("{}", help::render_list(core_only, states_only, projects_only));
+            Ok(0)
+        }
+        Action::ShellInit { shell } => {
+            let theme = resolve_theme(opts.theme.as_deref())?;
+            let snippet = help::render_shell_init(&shell, theme)?;
+            print!("{snippet}");
             Ok(0)
         }
         Action::GuiColors { theme: name } => {

@@ -5,12 +5,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 pub enum ThemeCategory {
     Core,
     State,
+    Project,
 }
 
 #[derive(Debug, Clone, Copy)]
 pub struct Theme {
     pub name: &'static str,
     pub category: ThemeCategory,
+    #[allow(dead_code)]
+    pub source: &'static str,
     #[allow(dead_code)]
     pub dark: bool,
     pub colors: &'static [u8],
@@ -139,8 +142,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn theme_counts_match_original() {
-        assert_eq!(THEMES.len(), 103);
+    fn theme_counts_and_palette_legibility() {
+        assert!(THEMES.len() >= 253);
         let core = THEMES
             .iter()
             .filter(|t| t.category == ThemeCategory::Core)
@@ -149,9 +152,26 @@ mod tests {
             .iter()
             .filter(|t| t.category == ThemeCategory::State)
             .count();
+        let project = THEMES
+            .iter()
+            .filter(|t| t.category == ThemeCategory::Project)
+            .count();
         assert_eq!(core, 53);
         assert_eq!(state, 50);
-        assert_eq!(THEMES.iter().filter(|t| t.dark).count(), 6);
+        assert!(project >= 150);
+        assert_eq!(THEMES.iter().filter(|t| t.dark).count(), 11);
+
+        for t in THEMES {
+            assert!(!t.colors.is_empty(), "empty palette on {}", t.name);
+            for &c in t.colors {
+                assert!(
+                    c >= 17 && !matches!(c, 232..=235),
+                    "illegible or SYS16 color {} in {}",
+                    c,
+                    t.name
+                );
+            }
+        }
     }
 
     #[test]
@@ -177,7 +197,7 @@ mod tests {
         let lines: Vec<&str> = gui.lines().collect();
         assert_eq!(lines.len(), 4);
         assert_eq!(lines[0], "background=\x1b[38;5;196m");
-        assert_eq!(lines[1], "foreground=\x1b[38;5;232m");
+        assert_eq!(lines[1], "foreground=\x1b[38;5;229m");
         assert_eq!(lines[2], "menu_bg=\x1b[38;5;202m");
         assert_eq!(lines[3], "menu_fg=\x1b[38;5;226m");
     }

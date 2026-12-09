@@ -336,6 +336,10 @@ fn main() {
         let obj = as_obj(item).unwrap_or_else(|e| panic!("Theme {idx}: {e}"));
         let name = as_str(get_field(obj, "name").unwrap()).unwrap();
         let category = as_str(get_field(obj, "category").unwrap()).unwrap();
+        let source = get_field(obj, "source")
+            .ok()
+            .and_then(|v| as_str(v).ok())
+            .unwrap_or("tgt");
         let dark = as_bool(get_field(obj, "dark").unwrap()).unwrap();
         let sentence = as_str(get_field(obj, "sentence").unwrap()).unwrap();
         let colors_val = as_arr(get_field(obj, "colors").unwrap()).unwrap();
@@ -353,6 +357,7 @@ fn main() {
         let cat_variant = match category {
             "core" => "ThemeCategory::Core",
             "state" => "ThemeCategory::State",
+            "project" => "ThemeCategory::Project",
             other => panic!("Theme '{name}' has unknown category '{other}'"),
         };
 
@@ -372,9 +377,10 @@ fn main() {
             .join(", ");
 
         code.push_str(&format!(
-            "    Theme {{ name: {}, category: {}, dark: {}, colors: &[{}], sentence: {} }},\n",
+            "    Theme {{ name: {}, category: {}, source: {}, dark: {}, colors: &[{}], sentence: {} }},\n",
             rust_str_lit(name),
             cat_variant,
+            rust_str_lit(source),
             dark,
             colors_lit,
             rust_str_lit(sentence),

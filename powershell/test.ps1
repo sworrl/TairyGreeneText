@@ -22,7 +22,7 @@ function Strip-Ansi {
 
 Write-Output ("Running TGT PowerShell tests on PowerShell {0} ({1})..." -f $PSVersionTable.PSVersion, $PSVersionTable.PSEdition)
 
-# 1. Verify themes.json sync and counts
+# 1. Verify themes.json sync, counts, and color legibility
 $rootBytes = [System.IO.File]::ReadAllBytes($rootThemesPath)
 $modBytes = [System.IO.File]::ReadAllBytes($modThemesPath)
 Assert-True ($rootBytes.Length -eq $modBytes.Length) 'themes.json byte length mismatch between root and module'
@@ -34,25 +34,35 @@ for ($i = 0; $i -lt $rootBytes.Length; $i++) {
 
 Import-Module $psd1Path -Force
 
-# 2. Theme counts and Unicode slogans
 $allThemes = @(Get-TairyGreeneTheme)
-Assert-True ($allThemes.Count -eq 103) ("Expected 103 themes, got {0}" -f $allThemes.Count)
+Assert-True ($allThemes.Count -ge 253) ("Expected >= 253 themes, got {0}" -f $allThemes.Count)
 Assert-True ((@($allThemes | Where-Object { $_.Category -eq 'core' })).Count -eq 53) 'Expected 53 core themes'
 Assert-True ((@($allThemes | Where-Object { $_.Category -eq 'state' })).Count -eq 50) 'Expected 50 state themes'
-Assert-True ((@($allThemes | Where-Object { $_.Dark })).Count -eq 6) 'Expected 6 dark themes'
+Assert-True ((@($allThemes | Where-Object { $_.Category -eq 'project' })).Count -ge 150) 'Expected >= 150 project themes'
+Assert-True ((@($allThemes | Where-Object { $_.Dark })).Count -eq 11) 'Expected 11 dark themes'
+
+foreach ($th in $allThemes) {
+    Assert-True ($th.Colors.Count -ge 3) ("Theme '{0}' has fewer than 3 colors" -f $th.Name)
+    foreach ($code in $th.Colors) {
+        Assert-True ($code -ge 17 -and ($code -lt 232 -or $code -gt 235)) ("Illegible or SYS16 color $code in theme '{0}'" -f $th.Name)
+    }
+}
 
 $hi = Get-TairyGreeneTheme -Name 'Hawaii'
 Assert-True ($hi.Sentence -match 'Pono') 'Hawaii slogan missing'
 $mn = Get-TairyGreeneTheme -Name 'Minnesota'
 Assert-True ($mn.Sentence -match 'Nord') 'Minnesota slogan missing'
 
-# 3. Case/separator-insensitive lookup
+# 2. Case/separator-insensitive lookup (including imported project themes)
 Assert-True ((Get-TairyGreeneTheme -Name 'Tairy Greene').Name -eq 'tairy greene') 'Title case lookup failed'
 Assert-True ((Get-TairyGreeneTheme -Name 'tairy-greene').Name -eq 'tairy greene') 'Hyphen lookup failed'
 Assert-True ((Get-TairyGreeneTheme -Name 'texas').Name -eq 'Texas') 'Lowercase state lookup failed'
 Assert-True ((Get-TairyGreeneTheme -Name 'New_York').Name -eq 'New York') 'Underscore state lookup failed'
+Assert-True ((Get-TairyGreeneTheme -Name 'Corset-Obsidian').Name -eq 'corset obsidian') 'Project theme lookup failed (AssemView)'
+Assert-True ((Get-TairyGreeneTheme -Name 'hatsune_miku').Name -eq 'hatsune miku') 'Project theme lookup failed (Arcobocconotto)'
+Assert-True ((Get-TairyGreeneTheme -Name 'Chrono Trigger').Name -eq 'chrono trigger') 'Project theme lookup failed (ANUS)'
 
-# 4. Modes, pipeline, indentation preservation
+# 3. Modes, pipeline, indentation preservation
 $charOut = Format-TairyGreeneText -InputObject '  hello world' -Theme fire -Mode Char
 Assert-True ($charOut.StartsWith("$esc[38;5;196m ")) 'Char mode did not preserve/color leading space'
 Assert-True ((Strip-Ansi $charOut) -eq '  hello world') 'Char mode roundtrip failed'
@@ -65,28 +75,75 @@ Assert-True ($lineOut.Count -eq 2) 'Pipeline line count failed'
 Assert-True ($lineOut[0] -eq "$esc[38;5;196mone$esc[0m") 'Line mode line 0 failed'
 Assert-True ($lineOut[1] -eq "$esc[38;5;202mtwo$esc[0m") 'Line mode line 1 failed'
 
-# 5. Version, Help, All, List, GuiColors, legacy THEME_COLORS_GUI
+# 4. Version, Help, All, List, Category, GuiColors, legacy THEME_COLORS_GUI
 $ver = tgt -Version
-Assert-True ($ver -match '3\.0\.0' -and $ver -match 'Maximum Yelling!') 'Version output mismatch'
+Assert-True ($ver -match '3\.1\.0' -and $ver -match 'Maximum Yelling!') 'Version output mismatch'
 
-$list = @(tgt -List)
-Assert-True ($list.Count -eq 103) 'tgt -List count mismatch'
+$listAll = @(tgt -List)
+Assert-True ($listAll.Count -eq $allThemes.Count) 'tgt -List count mismatch'
 
-$allOut = @(tgt -All)
-Assert-True ($allOut.Count -gt 103) 'tgt -All output too short'
+$listProj = @(tgt -List -Category Project)
+Assert-True ($listProj.Count -ge 150) 'tgt -List -Category Project count mismatch'
+
+$allCore = @(tgt -All -Category Core)
+Assert-True ($allCore.Count -gt 53) 'tgt -All -Category Core output too short'
 
 $helpOut = tgt -Help
 Assert-True ($helpOut -match 'GNU General Public License v3\.0') 'Help GPL notice missing'
+Assert-True ($helpOut -match '-Prompt') 'Help missing -Prompt documentation'
 
 $gui1 = @(tgt -GuiColors -Theme fire)
 $gui2 = @(tgt fire THEME_COLORS_GUI)
 Assert-True ($gui1.Count -eq 4 -and $gui2.Count -eq 4) 'GuiColors count mismatch'
 Assert-True ($gui1[0] -eq $gui2[0] -and $gui1[3] -eq $gui2[3]) 'GuiColors legacy vs flag mismatch'
 
-# 6. File input, TGTify (.ps1 & ScriptBlock), Infect/Disinfect
+# 5. Prompt + PSReadLine + PS7 PSStyle + config persistence + TabExpansion2
 $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("tgt_ps_test_" + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+$prevCfgEnv = $env:TGT_CONFIG_PATH
+$env:TGT_CONFIG_PATH = Join-Path $tmpDir 'prompt.json'
+
 try {
+    $null = tgt -Prompt fire
+    Assert-True (Test-Path -LiteralPath $env:TGT_CONFIG_PATH) 'prompt.json not written'
+    $promptStr = & (Get-Command prompt)
+    Assert-True ($promptStr -match [regex]::Escape("$esc[38;5;196m")) 'global:prompt did not emit fire ANSI color'
+    Assert-True ((Strip-Ansi $promptStr).StartsWith('PS ')) 'global:prompt text missing PS prefix'
+
+    if (Get-Command Get-PSReadLineOption -ErrorAction SilentlyContinue) {
+        $psrl = Get-PSReadLineOption
+        Assert-True ($psrl.CommandColor -eq "$esc[38;5;196m") ("PSReadLine CommandColor mismatch: {0}" -f $psrl.CommandColor)
+    }
+
+    if ($PSVersionTable.PSVersion.Major -ge 7 -and $null -ne (Get-Variable -Name PSStyle -ErrorAction SilentlyContinue)) {
+        Assert-True ($PSStyle.Formatting.TableHeader -eq "$esc[38;5;196m") 'PS7 PSStyle TableHeader not themed'
+    }
+
+    $null = tgt -Use 'corset obsidian'
+    $cfgJson = [System.IO.File]::ReadAllText($env:TGT_CONFIG_PATH, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    Assert-True ($cfgJson.theme -eq 'corset obsidian') 'Config did not persist corset obsidian'
+
+    $null = tgt -Prompt 'hatsune miku'
+    $promptMiku = & (Get-Command prompt)
+    Assert-True ((Strip-Ansi $promptMiku) -match 'PS ') 'Miku prompt failed'
+
+    $null = tgt -Prompt random
+    $cfgRand = [System.IO.File]::ReadAllText($env:TGT_CONFIG_PATH, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    Assert-True ($cfgRand.theme -eq 'random') 'Config did not persist random'
+
+    $null = tgt -ResetPrompt -Quiet
+    Assert-True (-not (Test-Path -LiteralPath $env:TGT_CONFIG_PATH)) 'ResetPrompt did not remove temp config'
+    $restoredPrompt = & (Get-Command prompt)
+    Assert-True ($restoredPrompt -notmatch [regex]::Escape("$esc[38;5;")) 'ResetPrompt left ANSI escape in prompt'
+
+    $comp1 = @(TabExpansion2 -inputScript 'tgt -Prompt tairy' -cursorColumn 17).CompletionMatches | ForEach-Object { $_.CompletionText }
+    Assert-True ($comp1 -contains "'tairy greene'") 'TabExpansion2 missing tairy greene on -Prompt'
+    $comp2 = @(TabExpansion2 -inputScript 'tgt -Prompt rand' -cursorColumn 16).CompletionMatches | ForEach-Object { $_.CompletionText }
+    Assert-True ($comp2 -contains 'random') 'TabExpansion2 missing random on -Prompt'
+    $comp3 = @(TabExpansion2 -inputScript 'tgt -Theme "chrono' -cursorColumn 18).CompletionMatches | ForEach-Object { $_.CompletionText }
+    Assert-True ($comp3 -contains "'chrono trigger'") 'TabExpansion2 missing chrono trigger on -Theme'
+
+    # 6. File input, TGTify (.ps1 & ScriptBlock), Infect/Disinfect
     $txtFile = Join-Path $tmpDir 'sample.txt'
     [System.IO.File]::WriteAllText($txtFile, "  alpha`r`nbeta`r`n", [System.Text.Encoding]::UTF8)
     $fileOut = @(tgt $txtFile -Theme ocean)
@@ -111,6 +168,7 @@ try {
     $cleanedRaw = [System.IO.File]::ReadAllText($pyDemo, [System.Text.Encoding]::UTF8)
     Assert-True ($cleanedRaw -eq 'print("Hello")' + "`n") ("Disinfect mismatch: $cleanedRaw")
 } finally {
+    $env:TGT_CONFIG_PATH = $prevCfgEnv
     if (Test-Path -LiteralPath $tmpDir) {
         Remove-Item -LiteralPath $tmpDir -Recurse -Force
     }

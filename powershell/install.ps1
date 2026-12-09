@@ -2,6 +2,12 @@ param(
     [ValidateSet('Both', 'PS7', 'PS5')]
     [string]$Target = 'Both',
 
+    [switch]$EnablePrompt,
+
+    [switch]$DisablePrompt,
+
+    [string]$DefaultTheme = 'tairy greene',
+
     [switch]$Uninstall
 )
 
@@ -18,36 +24,20 @@ if (Test-Path -LiteralPath $srcThemes -PathType Leaf) {
     [System.IO.File]::WriteAllBytes($modThemes, $srcBytes)
 }
 
-$docs = [Environment]::GetFolderPath('MyDocuments')
-$targets = @()
-if ($Target -eq 'Both' -or $Target -eq 'PS7') {
-    $targets += [PSCustomObject]@{
-        Name = 'PowerShell 7'
-        Path = Join-Path (Join-Path (Join-Path $docs 'PowerShell') 'Modules') 'TairyGreeneText'
-    }
-}
-if ($Target -eq 'Both' -or $Target -eq 'PS5') {
-    $targets += [PSCustomObject]@{
-        Name = 'Windows PowerShell 5.1'
-        Path = Join-Path (Join-Path (Join-Path $docs 'WindowsPowerShell') 'Modules') 'TairyGreeneText'
-    }
-}
+$psd1Path = Join-Path $modSrc 'TairyGreeneText.psd1'
+Import-Module $psd1Path -Force
 
-foreach ($t in $targets) {
-    if ($Uninstall) {
-        if (Test-Path -LiteralPath $t.Path) {
-            Remove-Item -LiteralPath $t.Path -Recurse -Force
-            Write-Output ("Removed {0} module from {1}" -f $t.Name, $t.Path)
-        } else {
-            Write-Output ("{0} module not installed at {1}" -f $t.Name, $t.Path)
+if ($Uninstall) {
+    Uninstall-TairyGreeneText -Target $Target
+} else {
+    $params = @{ Target = $Target }
+    if ($EnablePrompt) {
+        $params['EnablePrompt'] = $true
+        if ($PSBoundParameters.ContainsKey('DefaultTheme')) {
+            $params['DefaultTheme'] = $DefaultTheme
         }
-    } else {
-        if (-not (Test-Path -LiteralPath $t.Path)) {
-            New-Item -ItemType Directory -Path $t.Path -Force | Out-Null
-        }
-        foreach ($file in @('TairyGreeneText.psd1', 'TairyGreeneText.psm1', 'themes.json')) {
-            Copy-Item -LiteralPath (Join-Path $modSrc $file) -Destination (Join-Path $t.Path $file) -Force
-        }
-        Write-Output ("Installed {0} module to {1}" -f $t.Name, $t.Path)
+    } elseif ($DisablePrompt) {
+        $params['DisablePrompt'] = $true
     }
+    Install-TairyGreeneText @params
 }

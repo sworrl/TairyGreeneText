@@ -11,13 +11,35 @@ fn version_and_list() {
     let ver = Command::new(bin_path()).arg("--version").output().unwrap();
     assert!(ver.status.success());
     let stdout = String::from_utf8_lossy(&ver.stdout);
-    assert!(stdout.contains("3.0.0"));
+    assert!(stdout.contains("3.1.0"));
     assert!(stdout.contains("Maximum Yelling!"));
 
     let list = Command::new(bin_path()).arg("-list").output().unwrap();
     assert!(list.status.success());
     let lines: Vec<&str> = std::str::from_utf8(&list.stdout).unwrap().lines().collect();
-    assert_eq!(lines.len(), 103);
+    assert!(lines.len() >= 253);
+
+    let proj = Command::new(bin_path())
+        .args(["-list", "--projects"])
+        .output()
+        .unwrap();
+    assert!(proj.status.success());
+    let proj_lines: Vec<&str> = std::str::from_utf8(&proj.stdout).unwrap().lines().collect();
+    assert!(proj_lines.len() >= 150);
+    assert!(proj_lines.contains(&"corset obsidian"));
+    assert!(proj_lines.contains(&"hatsune miku"));
+}
+
+#[test]
+fn shell_init_emits_ps1() {
+    let out = Command::new(bin_path())
+        .args(["--shell-init", "bash", "-theme", "hatsune miku"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("export PS1="));
+    assert!(s.contains("hatsune miku"));
 }
 
 #[test]
