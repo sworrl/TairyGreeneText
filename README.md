@@ -4,12 +4,46 @@ Tairy Greene Text colorizes terminal text, piped output, files, and script outpu
 
 v3.1.0 replaces the old Python script with two native implementations backed by one shared [themes.json](themes/themes.json) file: a PowerShell module for Windows PowerShell 5.1 and PowerShell 7, and a zero-dependency Rust CLI (`tgt`) for Linux and Windows.
 
-## PowerShell (Windows PowerShell 5.1 and PowerShell 7)
+## Install
 
-Install the module into your user Modules folders (both PowerShell 7 and Windows PowerShell 5.1):
+PowerShell 7 and Windows PowerShell 5.1:
 
 ```powershell
-pwsh -NoProfile -File .\powershell\install.ps1 -EnablePrompt
+irm https://raw.githubusercontent.com/sworrl/TairyGreeneText/main/install.ps1 | iex
+```
+
+Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/sworrl/TairyGreeneText/main/install.sh | sh
+```
+
+Both installers detect existing installs, compare versions and SHA-256 hashes, and update in place without overwriting your saved theme. Pass `-NoPrompt` on PowerShell to skip `$PROFILE` prompt setup, or `-Uninstall` / `--uninstall` to remove it.
+
+## Screenshots
+
+PowerShell 7 TUI (`tairy greene` theme: gradient prompt, `PSReadLine` syntax colors, `$PSStyle` extensions, and OSC 10/11/12 terminal tinting):
+
+![PowerShell 7 TUI](docs/screenshots/powershell-tui.png)
+
+Theme showcase across Core, US State, and Local Project palettes:
+
+![Theme Showcase](docs/screenshots/themes-showcase.png)
+
+Interactive TUI theme picker (`tgt -Browse`):
+
+![Interactive Theme Picker](docs/screenshots/theme-picker.png)
+
+One-line PowerShell installer with ASCII banner, live progress bar, and version detection:
+
+![One-Line Installer](docs/screenshots/installer.png)
+
+## PowerShell (Windows PowerShell 5.1 and PowerShell 7)
+
+If you cloned the repo locally, run the root installer (installs for both PowerShell 7 and Windows PowerShell 5.1 and wires `$PROFILE`):
+
+```powershell
+pwsh -NoProfile -File .\install.ps1
 ```
 
 Once installed, `tgt` auto-loads in new PowerShell 7 and 5.1 sessions with tab completion for all 267 theme names:
@@ -29,7 +63,7 @@ tgt -Browse
 tgt -ResetPrompt
 ```
 
-`-EnablePrompt` adds a profile block to `$PROFILE` that themes your `PS ...>` prompt, `PSReadLine` typing/syntax colors, PowerShell 7 `$PSStyle` output (including `$PSStyle.FileInfo.Extension` file types like `.dll`, `.ps1`, `.rs`, `.json`), and terminal foreground/background/cursor via OSC 10/11/12 (pass `-NoTerminalColors` if you want to keep your stock terminal background/foreground).
+By default `install.ps1` adds a profile block to `$PROFILE` that themes your `PS ...>` prompt, `PSReadLine` typing/syntax colors, PowerShell 7 `$PSStyle` output (including `$PSStyle.FileInfo.Extension` file types like `.dll`, `.ps1`, `.rs`, `.json`), and terminal foreground/background/cursor via OSC 10/11/12 (pass `-NoTerminalColors` if you want to keep your stock terminal background/foreground).
 
 Exported PowerShell commands:
 
@@ -52,10 +86,10 @@ pwsh -NoProfile -File .\powershell\test.ps1
 
 ## Linux (Native Rust CLI)
 
-Build and install `tgt` on Linux:
+Build and install `tgt` from a local clone:
 
 ```sh
-./scripts/install.sh
+./install.sh
 ```
 
 Or with Cargo directly:
@@ -65,7 +99,7 @@ cargo build --release
 ./target/release/tgt -install
 ```
 
-By default `-install` copies `tgt` to `/usr/local/bin/tgt` if writable, or `$HOME/.local/bin/tgt`.
+By default `install.sh` and `-install` copy `tgt` to `/usr/local/bin/tgt` if writable, or `$HOME/.local/bin/tgt`. Pass `--enable-prompt` to `install.sh` to wire `tgt --shell-init` into your shell rc.
 
 Linux usage and shell prompt init:
 
