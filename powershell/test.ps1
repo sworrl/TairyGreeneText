@@ -77,7 +77,7 @@ Assert-True ($lineOut[1] -eq "$esc[38;5;202mtwo$esc[0m") 'Line mode line 1 faile
 
 # 4. Version, Help, All, List, Category, GuiColors, legacy THEME_COLORS_GUI
 $ver = tgt -Version
-Assert-True ($ver -match '3\.1\.0' -and $ver -match 'Maximum Yelling!') 'Version output mismatch'
+Assert-True ($ver -match '3\.2\.0' -and $ver -match 'Maximum Yelling!') 'Version output mismatch'
 
 $listAll = @(tgt -List)
 Assert-True ($listAll.Count -eq $allThemes.Count) 'tgt -List count mismatch'
@@ -106,9 +106,25 @@ $env:TGT_CONFIG_PATH = Join-Path $tmpDir 'prompt.json'
 try {
     $null = tgt -Prompt fire
     Assert-True (Test-Path -LiteralPath $env:TGT_CONFIG_PATH) 'prompt.json not written'
+    $cfgFire = [System.IO.File]::ReadAllText($env:TGT_CONFIG_PATH, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    Assert-True ($null -ne $cfgFire.colors -and $cfgFire.colors.Count -ge 3) 'prompt.json did not cache theme colors for fast startup'
     $promptStr = & (Get-Command prompt)
+    $promptPlain = Strip-Ansi $promptStr
     Assert-True ($promptStr -match [regex]::Escape("$esc[38;5;196m")) 'global:prompt did not emit fire ANSI color'
-    Assert-True ((Strip-Ansi $promptStr).StartsWith('PS ')) 'global:prompt text missing PS prefix'
+    Assert-True ($promptPlain.StartsWith(([string][char]0x250C) + ([string][char]0x2500))) ("TwoLine prompt missing top box corner: $promptPlain")
+    Assert-True ($promptPlain.Contains(([string][char]0x2514) + ([string][char]0x2500) + ' PS>')) ("TwoLine prompt missing bottom input line: $promptPlain")
+
+    $null = tgt -Prompt fire -PromptStyle Compact
+    $compactPlain = Strip-Ansi (& (Get-Command prompt))
+    Assert-True ($compactPlain.StartsWith('PS ') -and (-not $compactPlain.Contains("`n"))) ("Compact prompt mismatch: $compactPlain")
+    $null = tgt -Prompt fire -PromptStyle TwoLine
+
+    # Verify cached command validator (zsh-syntax-highlighting style)
+    $valOk1 = & (Get-Module TairyGreeneText) { script:Test-TgtCommandValid 'Get-ChildItem' }
+    $valOk2 = & (Get-Module TairyGreeneText) { script:Test-TgtCommandValid 'if' }
+    $valOk3 = & (Get-Module TairyGreeneText) { script:Test-TgtCommandValid 'tgt' }
+    $valBad = & (Get-Module TairyGreeneText) { script:Test-TgtCommandValid 'definitely_not_a_real_cmd_xyz_999' }
+    Assert-True ($valOk1 -and $valOk2 -and $valOk3 -and (-not $valBad)) 'Test-TgtCommandValid returned unexpected result'
 
     if (Get-Command Get-PSReadLineOption -ErrorAction SilentlyContinue) {
         $psrl = Get-PSReadLineOption
@@ -123,6 +139,7 @@ try {
     }
 
     $oscErrors = @(& (Get-Module TairyGreeneText) {
+        script:Ensure-TgtThemesLoaded
         $errs = @()
         foreach ($th in $script:Themes) {
             $pal = Get-TgtTerminalPalette -ThemeObj $th
@@ -159,7 +176,7 @@ try {
 
     $null = tgt -Prompt 'hatsune miku'
     $promptMiku = & (Get-Command prompt)
-    Assert-True ((Strip-Ansi $promptMiku) -match 'PS ') 'Miku prompt failed'
+    Assert-True ((Strip-Ansi $promptMiku) -match 'PS>') 'Miku prompt failed'
 
     $null = tgt -Prompt random
     $cfgRand = [System.IO.File]::ReadAllText($env:TGT_CONFIG_PATH, [System.Text.Encoding]::UTF8) | ConvertFrom-Json

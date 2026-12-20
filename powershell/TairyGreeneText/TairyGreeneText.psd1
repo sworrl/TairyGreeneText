@@ -1,6 +1,6 @@
 @{
     RootModule        = 'TairyGreeneText.psm1'
-    ModuleVersion     = '3.1.0'
+    ModuleVersion     = '3.2.0'
     GUID              = '7f4e9c2b-5a18-4d6e-9b31-8c2f1a4e7d90'
     Author            = 'Justin (Falcon Technix)'
     CompanyName       = 'Falcon Technix'

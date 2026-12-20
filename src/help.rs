@@ -173,13 +173,46 @@ pub fn render_shell_init(shell: &str, theme: &crate::themes::Theme) -> Result<St
     match shell.trim().to_ascii_lowercase().as_str() {
         "bash" => Ok(format!(
             "# Tairy Greene Text prompt theme: {}\n\
-             export PS1=\"\\[\\e[38;5;{c0}m\\]\\u\\[\\e[38;5;{c1}m\\]@\\h:\\[\\e[38;5;{c2}m\\]\\w\\[\\e[38;5;{c3}m\\]\\$ \\[\\e[0m\\]\"\n\
+             _tgt_git_branch() {{\n\
+             \x20 local d=\"$PWD\" h\n\
+             \x20 while [ -n \"$d\" ] && [ \"$d\" != \"/\" ]; do\n\
+             \x20   if [ -f \"$d/.git/HEAD\" ]; then\n\
+             \x20     h=$(<\"$d/.git/HEAD\")\n\
+             \x20     case \"$h\" in\n\
+             \x20       \"ref: refs/heads/\"*) printf ' (%s)' \"${{h#ref: refs/heads/}}\" ;;\n\
+             \x20       *) printf ' (%s)' \"${{h:0:7}}\" ;;\n\
+             \x20     esac\n\
+             \x20     return\n\
+             \x20   fi\n\
+             \x20   d=\"${{d%/*}}\"\n\
+             \x20 done\n\
+             }}\n\
+             _tgt_root_tag() {{ [ \"${{EUID:-$(id -u)}}\" -eq 0 ] && printf '\\[\\e[1;38;5;196m\\][ROOT]\\[\\e[0m\\] '; }}\n\
+             export PS1=\"\\[\\e[38;5;{c0}m\\]┌─ \\[\\e[0m\\]\\$(_tgt_root_tag)\\[\\e[38;5;{c1}m\\]\\u@\\h  \\[\\e[1;38;5;{c0}m\\]\\w\\[\\e[38;5;{c2}m\\]\\$(_tgt_git_branch)\\[\\e[0m\\]\\n\\[\\e[38;5;{c0}m\\]└─ \\[\\e[38;5;{c3}m\\]\\$ \\[\\e[0m\\]\"\n\
              [ -t 1 ] && printf '\\e]10;{fg}\\e\\\\\\e]11;{bg}\\e\\\\\\e]12;{cur}\\e\\\\'\n",
             theme.name
         )),
         "zsh" => Ok(format!(
             "# Tairy Greene Text prompt theme: {}\n\
-             export PROMPT=\"%F{{{c0}}}%n%F{{{c1}}}@%m:%F{{{c2}}}%~%F{{{c3}}}%# %f\"\n\
+             _tgt_git_branch() {{\n\
+             \x20 local d=\"$PWD\" h\n\
+             \x20 while [[ -n \"$d\" && \"$d\" != \"/\" ]]; do\n\
+             \x20   if [[ -f \"$d/.git/HEAD\" ]]; then\n\
+             \x20     h=$(<\"$d/.git/HEAD\")\n\
+             \x20     if [[ \"$h\" == \"ref: refs/heads/\"* ]]; then\n\
+             \x20       print -rn -- \" (${{h#ref: refs/heads/}})\"\n\
+             \x20     else\n\
+             \x20       print -rn -- \" (${{h[1,7]}})\"\n\
+             \x20     fi\n\
+             \x20     return\n\
+             \x20   fi\n\
+             \x20   d=\"${{d:h}}\"\n\
+             \x20 done\n\
+             }}\n\
+             setopt PROMPT_SUBST\n\
+             export PROMPT=\"%F{{{c0}}}┌─ %f%(#.%B%F{{196}}[ROOT]%f%b .)%F{{{c1}}}%n@%m  %B%F{{{c0}}}%~%b%F{{{c2}}}\\$(_tgt_git_branch)%f\n%F{{{c0}}}└─ %F{{{c3}}}%# %f\"\n\
+             [ -r /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh\n\
+             [ -r /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh\n\
              [ -t 1 ] && printf '\\e]10;{fg}\\e\\\\\\e]11;{bg}\\e\\\\\\e]12;{cur}\\e\\\\'\n",
             theme.name
         )),

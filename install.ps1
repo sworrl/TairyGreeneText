@@ -144,10 +144,8 @@ function Set-ProfilePromptBlock {
     )
     $block = @(
         $script:MarkerStart,
-        'if (Get-Module -ListAvailable -Name TairyGreeneText) {',
-        '    Import-Module TairyGreeneText -ErrorAction SilentlyContinue',
-        '    Set-TairyGreeneTheme -Quiet',
-        '}',
+        'Import-Module TairyGreeneText -ErrorAction SilentlyContinue',
+        'if (Get-Command Set-TairyGreeneTheme -ErrorAction SilentlyContinue) { Set-TairyGreeneTheme -Quiet }',
         $script:MarkerEnd
     ) -join "`r`n"
 
@@ -386,12 +384,25 @@ try {
             if (-not [string]::IsNullOrWhiteSpace($cfgDir) -and -not (Test-Path -LiteralPath $cfgDir)) {
                 New-Item -ItemType Directory -Path $cfgDir -Force | Out-Null
             }
+            $defaultColors = $null
+            if ($DefaultTheme -ne 'random') {
+                $matchTheme = $themesDoc.themes | Where-Object { $_.name -ieq $DefaultTheme } | Select-Object -First 1
+                if ($null -ne $matchTheme) {
+                    $defaultColors = [int[]]$matchTheme.colors
+                }
+            }
             $cfgObj = [ordered]@{
                 theme          = $DefaultTheme
                 mode           = 'Char'
+                promptStyle    = 'TwoLine'
                 psReadLine     = $true
                 psStyle        = $true
                 terminalColors = $true
+                liveValidation = $true
+                predictions    = $true
+            }
+            if ($null -ne $defaultColors -and $defaultColors.Count -gt 0) {
+                $cfgObj['colors'] = $defaultColors
             }
             [System.IO.File]::WriteAllText($cfgPath, (($cfgObj | ConvertTo-Json -Depth 2) + "`n"), [System.Text.Encoding]::UTF8)
         }

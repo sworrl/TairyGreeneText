@@ -11,7 +11,7 @@ fn version_and_list() {
     let ver = Command::new(bin_path()).arg("--version").output().unwrap();
     assert!(ver.status.success());
     let stdout = String::from_utf8_lossy(&ver.stdout);
-    assert!(stdout.contains("3.1.0"));
+    assert!(stdout.contains("3.2.0"));
     assert!(stdout.contains("Maximum Yelling!"));
 
     let list = Command::new(bin_path()).arg("-list").output().unwrap();
@@ -40,6 +40,9 @@ fn shell_init_emits_ps1() {
     let s = String::from_utf8_lossy(&out.stdout);
     assert!(s.contains("export PS1="));
     assert!(s.contains("hatsune miku"));
+    assert!(s.contains("┌─"));
+    assert!(s.contains("└─"));
+    assert!(s.contains("_tgt_git_branch"));
     assert!(s.contains("\\e]10;#"));
     assert!(s.contains("\\e]11;#"));
     assert!(s.contains("\\e]12;#"));

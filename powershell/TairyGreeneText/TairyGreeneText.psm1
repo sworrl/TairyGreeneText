@@ -4,6 +4,29 @@ $script:Esc = [char]27
 $script:Reset = "$script:Esc[0m"
 $script:Rng = [System.Random]::new()
 
+$script:Version = '3.2.0'
+$script:Codename = 'Maximum Yelling!'
+$script:ThemesLoaded = $false
+$script:Themes = $null
+$script:ThemeMap = $null
+
+$script:BoxTopLeft = ([string][char]0x250C) + ([string][char]0x2500)
+$script:BoxBotLeft = ([string][char]0x2514) + ([string][char]0x2500)
+
+$script:IsElevated = $false
+try {
+    if ($env:OS -eq 'Windows_NT') {
+        $id = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+        $pr = [System.Security.Principal.WindowsPrincipal]::new($id)
+        $script:IsElevated = $pr.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+    } else {
+        $uid = (& id -u 2>$null)
+        $script:IsElevated = ("$uid".Trim() -eq '0')
+    }
+} catch {
+    $script:IsElevated = $false
+}
+
 $script:OriginalPrompt = $null
 $script:OriginalPSReadLineColors = $null
 $script:OriginalPSStyle = $null
@@ -11,12 +34,31 @@ $script:OriginalPSStyleExtensions = $null
 $script:AppliedTerminalColors = $false
 $script:ActivePromptTheme = $null
 $script:ActivePromptMode = 'Char'
+$script:ActivePromptStyle = 'TwoLine'
+$script:ValidCommandAnsi = $null
+$script:LastCmdValid = $true
+$script:LiveValidationEnabled = $false
+$script:CommandValidCache = @{}
+
+$script:PsKeywords = @{
+    'if' = $true; 'else' = $true; 'elseif' = $true; 'foreach' = $true; 'for' = $true
+    'while' = $true; 'do' = $true; 'switch' = $true; 'try' = $true; 'catch' = $true
+    'finally' = $true; 'function' = $true; 'filter' = $true; 'param' = $true
+    'return' = $true; 'throw' = $true; 'class' = $true; 'enum' = $true; 'using' = $true
+    'begin' = $true; 'process' = $true; 'end' = $true; 'exit' = $true; 'dynamicparam' = $true
+}
 
 $script:ProfileStartMarker = '# >>> TairyGreeneText theme >>>'
 $script:ProfileEndMarker = '# <<< TairyGreeneText theme <<<'
 
 function script:Enable-TgtVirtualTerminal {
     if ($env:OS -ne 'Windows_NT') {
+        return
+    }
+    if ($PSVersionTable.PSVersion.Major -ge 6) {
+        return
+    }
+    if (-not [string]::IsNullOrWhiteSpace($env:WT_SESSION)) {
         return
     }
     if (-not ('TairyGreeneText.NativeConsole' -as [type])) {
@@ -101,13 +143,20 @@ function script:Initialize-TgtThemes {
         $norm = ConvertTo-NormalizedThemeName $obj.Name
         $script:ThemeMap[$norm] = $obj
     }
+    $script:ThemesLoaded = $true
+}
+
+function script:Ensure-TgtThemesLoaded {
+    if (-not $script:ThemesLoaded) {
+        script:Initialize-TgtThemes
+    }
 }
 
 script:Enable-TgtVirtualTerminal
-script:Initialize-TgtThemes
 
 function script:Resolve-TgtTheme {
     param([string]$Name)
+    script:Ensure-TgtThemesLoaded
     if ([string]::IsNullOrWhiteSpace($Name)) {
         $idx = $script:Rng.Next(0, $script:Themes.Count)
         return $script:Themes[$idx]
@@ -132,6 +181,7 @@ function script:Resolve-TgtTheme {
 
 function script:Get-TgtFilteredThemes {
     param([string]$Category = 'All')
+    script:Ensure-TgtThemesLoaded
     switch ($Category) {
         'Core'    { return @($script:Themes | Where-Object { $_.Category -eq 'core' }) }
         'Project' { return @($script:Themes | Where-Object { $_.Category -eq 'project' }) }
@@ -236,9 +286,14 @@ function script:Read-TgtPromptConfig {
     $defaults = [PSCustomObject]@{
         theme          = 'tairy greene'
         mode           = 'Char'
+        promptStyle    = 'TwoLine'
+        colors         = $null
         psReadLine     = $true
         psStyle        = $true
         terminalColors = $true
+        liveValidation = $true
+        predictions    = $true
+        exists         = $false
     }
     if (-not (Test-Path -LiteralPath $cfgPath -PathType Leaf)) {
         return $defaults
@@ -246,11 +301,21 @@ function script:Read-TgtPromptConfig {
     try {
         $raw = [System.IO.File]::ReadAllText($cfgPath, [System.Text.Encoding]::UTF8)
         $parsed = $raw | ConvertFrom-Json
+        $defaults.exists = $true
         if ($null -ne $parsed.PSObject.Properties['theme'] -and -not [string]::IsNullOrWhiteSpace([string]$parsed.theme)) {
             $defaults.theme = [string]$parsed.theme
         }
         if ($null -ne $parsed.PSObject.Properties['mode'] -and ([string]$parsed.mode -in @('Char', 'Word', 'Line'))) {
             $defaults.mode = [string]$parsed.mode
+        }
+        if ($null -ne $parsed.PSObject.Properties['promptStyle'] -and ([string]$parsed.promptStyle -in @('TwoLine', 'Compact'))) {
+            $defaults.promptStyle = [string]$parsed.promptStyle
+        }
+        if ($null -ne $parsed.PSObject.Properties['colors'] -and $null -ne $parsed.colors) {
+            $arr = [int[]]$parsed.colors
+            if ($arr.Count -gt 0) {
+                $defaults.colors = $arr
+            }
         }
         if ($null -ne $parsed.PSObject.Properties['psReadLine']) {
             $defaults.psReadLine = [bool]$parsed.psReadLine
@@ -260,6 +325,12 @@ function script:Read-TgtPromptConfig {
         }
         if ($null -ne $parsed.PSObject.Properties['terminalColors']) {
             $defaults.terminalColors = [bool]$parsed.terminalColors
+        }
+        if ($null -ne $parsed.PSObject.Properties['liveValidation']) {
+            $defaults.liveValidation = [bool]$parsed.liveValidation
+        }
+        if ($null -ne $parsed.PSObject.Properties['predictions']) {
+            $defaults.predictions = [bool]$parsed.predictions
         }
     } catch {
         # Fallback to defaults if config JSON is unreadable
@@ -271,9 +342,13 @@ function script:Write-TgtPromptConfig {
     param(
         [string]$ThemeName,
         [string]$Mode = 'Char',
+        [string]$PromptStyle = 'TwoLine',
+        [int[]]$Colors = $null,
         [bool]$UsePSReadLine = $true,
         [bool]$UsePSStyle = $true,
-        [bool]$UseTerminalColors = $true
+        [bool]$UseTerminalColors = $true,
+        [bool]$UseLiveValidation = $true,
+        [bool]$UsePredictions = $true
     )
     $cfgPath = Get-TgtConfigPath
     $dir = Split-Path -Parent $cfgPath
@@ -283,12 +358,234 @@ function script:Write-TgtPromptConfig {
     $obj = [ordered]@{
         theme          = $ThemeName
         mode           = $Mode
+        promptStyle    = $PromptStyle
         psReadLine     = $UsePSReadLine
         psStyle        = $UsePSStyle
         terminalColors = $UseTerminalColors
+        liveValidation = $UseLiveValidation
+        predictions    = $UsePredictions
+    }
+    if ($null -ne $Colors -and $Colors.Count -gt 0) {
+        $obj['colors'] = $Colors
     }
     $json = ($obj | ConvertTo-Json -Depth 2) + "`n"
     [System.IO.File]::WriteAllText($cfgPath, $json, [System.Text.Encoding]::UTF8)
+}
+
+function script:Get-TgtGitBranch {
+    param([string]$StartDir)
+    if ([string]::IsNullOrWhiteSpace($StartDir)) { return $null }
+    $cur = $StartDir
+    for ($depth = 0; $depth -lt 20; $depth++) {
+        if ([string]::IsNullOrWhiteSpace($cur)) { break }
+        $dotGit = Join-Path $cur '.git'
+        $headPath = $null
+        if ([System.IO.Directory]::Exists($dotGit)) {
+            $headPath = Join-Path $dotGit 'HEAD'
+        } elseif ([System.IO.File]::Exists($dotGit)) {
+            try {
+                $gitFile = [System.IO.File]::ReadAllText($dotGit).Trim()
+                if ($gitFile.StartsWith('gitdir:')) {
+                    $gitDir = $gitFile.Substring(7).Trim()
+                    if (-not [System.IO.Path]::IsPathRooted($gitDir)) {
+                        $gitDir = Join-Path $cur $gitDir
+                    }
+                    $headPath = Join-Path $gitDir 'HEAD'
+                }
+            } catch {
+                return $null
+            }
+        }
+        if ($null -ne $headPath -and [System.IO.File]::Exists($headPath)) {
+            try {
+                $head = [System.IO.File]::ReadAllText($headPath).Trim()
+                if ($head.StartsWith('ref: refs/heads/')) {
+                    return $head.Substring(16)
+                }
+                if ($head.StartsWith('ref: ')) {
+                    return [System.IO.Path]::GetFileName($head.Substring(5))
+                }
+                if ($head.Length -ge 7) {
+                    return $head.Substring(0, 7)
+                }
+            } catch {
+                return $null
+            }
+            return $null
+        }
+        $parent = Split-Path -Parent $cur
+        if ([string]::IsNullOrWhiteSpace($parent) -or $parent -eq $cur) { break }
+        $cur = $parent
+    }
+    return $null
+}
+
+function script:Test-TgtCommandValid {
+    param([string]$Token)
+    if ([string]::IsNullOrWhiteSpace($Token)) { return $true }
+    $trimmed = $Token.Trim()
+    if ($trimmed.Length -eq 0) { return $true }
+
+    $first = $trimmed[0]
+    if ($first -eq '$' -or $first -eq '&' -or $first -eq '@' -or $first -eq '(' -or $first -eq '{' -or $first -eq '"' -or $first -eq "'" -or $first -eq '#') {
+        return $true
+    }
+    if ($trimmed -match '^\d') {
+        return $true
+    }
+
+    $lower = $trimmed.ToLowerInvariant()
+    if ($script:PsKeywords.ContainsKey($lower)) {
+        return $true
+    }
+
+    if ($trimmed.StartsWith('.\') -or $trimmed.StartsWith('./') -or $trimmed.StartsWith('..\') -or $trimmed.StartsWith('../') -or $trimmed.StartsWith('\') -or $trimmed.StartsWith('/') -or ($trimmed -match '^[A-Za-z]:')) {
+        $unquoted = $trimmed.Trim('"', "'")
+        return (Test-Path -LiteralPath $unquoted -ErrorAction SilentlyContinue)
+    }
+
+    if ($script:CommandValidCache.ContainsKey($lower)) {
+        return [bool]$script:CommandValidCache[$lower]
+    }
+    $ok = ($null -ne (Get-Command -Name $trimmed -ErrorAction SilentlyContinue))
+    $script:CommandValidCache[$lower] = $ok
+    return $ok
+}
+
+function script:Update-TgtCommandColorFromBuffer {
+    if (-not $script:LiveValidationEnabled -or $null -eq $script:ValidCommandAnsi) {
+        return
+    }
+    try {
+        $line = $null
+        $cursor = $null
+        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+        if ([string]::IsNullOrWhiteSpace($line)) {
+            $isValid = $true
+        } else {
+            $m = [System.Text.RegularExpressions.Regex]::Match($line.TrimStart(), '^([^\s|;&]+)')
+            if (-not $m.Success) {
+                $isValid = $true
+            } else {
+                $isValid = Test-TgtCommandValid -Token $m.Groups[1].Value
+            }
+        }
+        if ($isValid -ne $script:LastCmdValid) {
+            $col = if ($isValid) { $script:ValidCommandAnsi } else { "$script:Esc[38;5;196m" }
+            Set-PSReadLineOption -Colors @{ Command = $col } -ErrorAction SilentlyContinue
+            $script:LastCmdValid = $isValid
+        }
+    } catch {
+        # Never block typing on validation errors
+    }
+}
+
+function script:Enable-TgtLiveValidation {
+    if (-not (Get-Module -Name PSReadLine)) {
+        return
+    }
+    $script:LiveValidationEnabled = $true
+    $script:LastCmdValid = $true
+    try {
+        Set-PSReadLineKeyHandler -Chord Spacebar -ScriptBlock {
+            param($key, $arg)
+            [Microsoft.PowerShell.PSConsoleReadLine]::Insert(' ')
+            $m = Get-Module -Name TairyGreeneText
+            if ($null -ne $m) {
+                & $m { script:Update-TgtCommandColorFromBuffer }
+            }
+        } -ErrorAction SilentlyContinue
+        Set-PSReadLineKeyHandler -Chord Backspace -ScriptBlock {
+            param($key, $arg)
+            [Microsoft.PowerShell.PSConsoleReadLine]::BackwardDeleteChar($key, $arg)
+            $m = Get-Module -Name TairyGreeneText
+            if ($null -ne $m) {
+                & $m { script:Update-TgtCommandColorFromBuffer }
+            }
+        } -ErrorAction SilentlyContinue
+        Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete -ErrorAction SilentlyContinue
+    } catch {
+        $script:LiveValidationEnabled = $false
+    }
+}
+
+function script:Disable-TgtLiveValidation {
+    $script:LiveValidationEnabled = $false
+    $script:LastCmdValid = $true
+    if (Get-Command Set-PSReadLineKeyHandler -ErrorAction SilentlyContinue) {
+        try {
+            Set-PSReadLineKeyHandler -Chord Spacebar -Function SelfInsert -ErrorAction SilentlyContinue
+            Set-PSReadLineKeyHandler -Chord Backspace -Function BackwardDeleteChar -ErrorAction SilentlyContinue
+        } catch {
+            # Ignore
+        }
+    }
+}
+
+function script:Format-TgtPrompt {
+    param(
+        [string]$LocationPath,
+        [int]$NestedLevel,
+        [bool]$LastOk,
+        [bool]$HasLastExit,
+        [int]$LastExit
+    )
+    $t = $script:ActivePromptTheme
+    if ($null -eq $t) {
+        return ("PS {0}{1} " -f $LocationPath, ('>' * ($NestedLevel + 1)))
+    }
+    $c = $t.Colors
+    $c0 = $c[0 % $c.Count]
+    $c1 = $c[1 % $c.Count]
+    $c2 = $c[2 % $c.Count]
+    $arrows = '>' * ($NestedLevel + 1)
+
+    if ($script:ActivePromptStyle -eq 'Compact') {
+        $raw = "PS $LocationPath$arrows"
+        return ((Format-TgtLine -Text $raw -ThemeObj $t -Mode $script:ActivePromptMode) + ' ')
+    }
+
+    # Shorten $HOME prefix to ~
+    $displayPath = $LocationPath
+    if (-not [string]::IsNullOrWhiteSpace($HOME) -and $displayPath.StartsWith($HOME, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $rest = $displayPath.Substring($HOME.Length)
+        if ($rest.Length -eq 0) {
+            $displayPath = '~'
+        } else {
+            $displayPath = '~' + $rest
+        }
+    }
+
+    # Split parent vs leaf for stylized directory top line
+    $sepIdx = [Math]::Max($displayPath.LastIndexOf('\'), $displayPath.LastIndexOf('/'))
+    if ($sepIdx -ge 0 -and $sepIdx -lt ($displayPath.Length - 1)) {
+        $parentPart = $displayPath.Substring(0, $sepIdx + 1)
+        $leafPart = $displayPath.Substring($sepIdx + 1)
+        $styledPath = "$script:Esc[38;5;$c1`m$parentPart$script:Esc[1;38;5;$c0`m$leafPart$script:Reset"
+    } else {
+        $styledPath = "$script:Esc[1;38;5;$c0`m$displayPath$script:Reset"
+    }
+
+    $topSb = [System.Text.StringBuilder]::new()
+    [void]$topSb.Append("$script:Esc[38;5;$c0`m$script:BoxTopLeft $script:Reset")
+    if ($script:IsElevated) {
+        [void]$topSb.Append("$script:Esc[1;38;5;196m[ADMIN]$script:Reset ")
+    }
+    [void]$topSb.Append($styledPath)
+
+    $branch = script:Get-TgtGitBranch -StartDir $LocationPath
+    if (-not [string]::IsNullOrWhiteSpace($branch)) {
+        [void]$topSb.Append(" $script:Esc[38;5;$c2`m($branch)$script:Reset")
+    }
+
+    if ((-not $LastOk) -or ($HasLastExit -and $LastExit -ne 0)) {
+        $codeStr = if ($HasLastExit -and $LastExit -ne 0) { "exit $LastExit" } else { 'err' }
+        [void]$topSb.Append(" $script:Esc[38;5;196m[$codeStr]$script:Reset")
+    }
+
+    $botRaw = "$script:BoxBotLeft PS$arrows"
+    $botStyled = Format-TgtLine -Text $botRaw -ThemeObj $t -Mode $script:ActivePromptMode
+    return ($topSb.ToString() + "`n" + $botStyled + ' ')
 }
 
 function script:ConvertFrom-Xterm256ToRgb {
@@ -371,10 +668,13 @@ function script:Reset-TgtTerminalColors {
 }
 
 function script:Apply-TgtPSReadLineColors {
-    param([psobject]$ThemeObj)
+    param(
+        [psobject]$ThemeObj,
+        [bool]$UsePredictions = $true
+    )
 
-    if (-not (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue)) {
-        return
+    if (-not (Get-Module -Name PSReadLine)) {
+        try { Import-Module PSReadLine -ErrorAction Stop | Out-Null } catch { return }
     }
     $opt = $null
     try {
@@ -398,7 +698,8 @@ function script:Apply-TgtPSReadLineColors {
         Comment            = 'CommentColor'
         ContinuationPrompt = 'ContinuationPromptColor'
     }
-    if ($opt.PSObject.Properties.Match('InlinePredictionColor').Count -gt 0) {
+    $hasInlinePred = ($opt.PSObject.Properties.Match('InlinePredictionColor').Count -gt 0)
+    if ($hasInlinePred) {
         $keyMap['InlinePrediction'] = 'InlinePredictionColor'
     }
     if ($opt.PSObject.Properties.Match('ListPredictionColor').Count -gt 0) {
@@ -420,12 +721,29 @@ function script:Apply-TgtPSReadLineColors {
     $colors = @{}
     $idx = 0
     foreach ($key in $keyMap.Keys) {
-        $code = $c[$idx % $c.Count]
-        $colors[$key] = "$script:Esc[38;5;$code`m"
+        if ($key -eq 'InlinePrediction') {
+            $colors[$key] = "$script:Esc[38;5;244m"
+        } else {
+            $code = $c[$idx % $c.Count]
+            $colors[$key] = "$script:Esc[38;5;$code`m"
+        }
         $idx++
     }
 
+    $script:ValidCommandAnsi = $colors['Command']
+    $script:LastCmdValid = $true
+
     Set-PSReadLineOption -Colors $colors -ErrorAction Stop
+
+    if ($UsePredictions -and $opt.PSObject.Properties.Match('PredictionSource').Count -gt 0) {
+        try {
+            if ([string]$opt.PredictionSource -eq 'None') {
+                Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView -ErrorAction SilentlyContinue
+            }
+        } catch {
+            # Ignore if host does not support predictions
+        }
+    }
 }
 
 function script:Apply-TgtPSStyle {
@@ -498,6 +816,10 @@ function Set-TairyGreeneTheme {
         [string]$Mode,
 
         [Parameter()]
+        [ValidateSet('TwoLine', 'Compact')]
+        [string]$PromptStyle,
+
+        [Parameter()]
         [switch]$NoPSReadLine,
 
         [Parameter()]
@@ -505,6 +827,12 @@ function Set-TairyGreeneTheme {
 
         [Parameter()]
         [switch]$NoTerminalColors,
+
+        [Parameter()]
+        [switch]$NoLiveValidation,
+
+        [Parameter()]
+        [switch]$NoPredictions,
 
         [Parameter()]
         [switch]$NoPersist,
@@ -515,15 +843,35 @@ function Set-TairyGreeneTheme {
 
     $saved = Read-TgtPromptConfig
 
-    $requested = if (-not [string]::IsNullOrWhiteSpace($Theme)) { $Theme } else { $saved.theme }
+    $hasExplicitTheme = -not [string]::IsNullOrWhiteSpace($Theme)
+    $requested = if ($hasExplicitTheme) { $Theme } else { $saved.theme }
     $resolvedMode = if ($PSBoundParameters.ContainsKey('Mode')) { $Mode } else { $saved.mode }
+    $resolvedStyle = if ($PSBoundParameters.ContainsKey('PromptStyle')) { $PromptStyle } else { $saved.promptStyle }
     $usePSRL = if ($NoPSReadLine) { $false } else { $saved.psReadLine }
     $usePSStyle = if ($NoPSStyle) { $false } else { $saved.psStyle }
     $useTermColors = if ($NoTerminalColors) { $false } else { $saved.terminalColors }
+    $useLiveVal = if ($NoLiveValidation) { $false } else { $saved.liveValidation }
+    $usePred = if ($NoPredictions) { $false } else { $saved.predictions }
 
     $isRandom = ((ConvertTo-NormalizedThemeName $requested) -eq 'random')
-    $themeObj = if ($isRandom) { Resolve-TgtTheme '' } else { Resolve-TgtTheme $requested }
-    $persistName = if ($isRandom) { 'random' } else { $themeObj.Name }
+
+    # Fast startup path: use cached colors in prompt.json without parsing themes.json
+    $usedCache = $false
+    if ((-not $hasExplicitTheme) -and (-not $isRandom) -and ($null -ne $saved.colors) -and ($saved.colors.Count -gt 0)) {
+        $themeObj = [PSCustomObject]@{
+            Name     = $saved.theme
+            Category = 'cached'
+            Source   = 'cache'
+            Dark     = $false
+            Colors   = [int[]]$saved.colors
+            Sentence = ''
+        }
+        $persistName = $saved.theme
+        $usedCache = $true
+    } else {
+        $themeObj = if ($isRandom) { Resolve-TgtTheme '' } else { Resolve-TgtTheme $requested }
+        $persistName = if ($isRandom) { 'random' } else { $themeObj.Name }
+    }
 
     if ($null -eq $script:OriginalPrompt) {
         $existing = Get-Command -Name prompt -ErrorAction SilentlyContinue
@@ -534,39 +882,47 @@ function Set-TairyGreeneTheme {
 
     $script:ActivePromptTheme = $themeObj
     $script:ActivePromptMode = $resolvedMode
+    $script:ActivePromptStyle = $resolvedStyle
 
     function global:prompt {
+        $lastOk = $?
         $hasLastExit = $false
         $origLastExit = 0
         $lastExitVar = Get-Variable -Name LASTEXITCODE -Scope Global -ErrorAction SilentlyContinue
         if ($null -ne $lastExitVar) {
             $hasLastExit = $true
-            $origLastExit = $lastExitVar.Value
+            $origLastExit = [int]$lastExitVar.Value
         }
-        $loc = $executionContext.SessionState.Path.CurrentLocation
-        $arrows = '>' * ($nestedPromptLevel + 1)
-        $rawPrompt = "PS $loc$arrows"
+        $loc = $executionContext.SessionState.Path.CurrentLocation.Path
+        $lvl = $nestedPromptLevel
         $mod = Get-Module -Name TairyGreeneText
-        $styled = if ($null -ne $mod) {
+        $out = if ($null -ne $mod) {
             & $mod {
-                param($txt)
-                if ($null -ne $script:ActivePromptTheme) {
-                    Format-TgtLine -Text $txt -ThemeObj $script:ActivePromptTheme -Mode $script:ActivePromptMode
-                } else {
-                    $txt
+                param($p, $n, $ok, $hx, $xc)
+                if ($script:LiveValidationEnabled -and (-not $script:LastCmdValid) -and $null -ne $script:ValidCommandAnsi) {
+                    try {
+                        Set-PSReadLineOption -Colors @{ Command = $script:ValidCommandAnsi } -ErrorAction SilentlyContinue
+                    } catch {}
+                    $script:LastCmdValid = $true
                 }
-            } $rawPrompt
+                script:Format-TgtPrompt -LocationPath $p -NestedLevel $n -LastOk $ok -HasLastExit $hx -LastExit $xc
+            } $loc $lvl $lastOk $hasLastExit $origLastExit
         } else {
-            $rawPrompt
+            "PS $loc$('>' * ($lvl + 1)) "
         }
         if ($hasLastExit) {
             $global:LASTEXITCODE = $origLastExit
         }
-        return "$styled "
+        return $out
     }
 
     if ($usePSRL) {
-        Apply-TgtPSReadLineColors -ThemeObj $themeObj
+        Apply-TgtPSReadLineColors -ThemeObj $themeObj -UsePredictions $usePred
+        if ($useLiveVal) {
+            script:Enable-TgtLiveValidation
+        } else {
+            script:Disable-TgtLiveValidation
+        }
     }
     if ($usePSStyle) {
         Apply-TgtPSStyle -ThemeObj $themeObj
@@ -575,13 +931,15 @@ function Set-TairyGreeneTheme {
         Apply-TgtTerminalColors -ThemeObj $themeObj
     }
 
-    if (-not $NoPersist) {
-        Write-TgtPromptConfig -ThemeName $persistName -Mode $resolvedMode -UsePSReadLine $usePSRL -UsePSStyle $usePSStyle -UseTerminalColors $useTermColors
+    $skipPersist = ($NoPersist) -or ($Quiet -and $saved.exists -and $usedCache -and (-not $PSBoundParameters.ContainsKey('Mode')) -and (-not $PSBoundParameters.ContainsKey('PromptStyle')))
+    if (-not $skipPersist) {
+        $colorsToSave = if ($isRandom) { $null } else { [int[]]$themeObj.Colors }
+        Write-TgtPromptConfig -ThemeName $persistName -Mode $resolvedMode -PromptStyle $resolvedStyle -Colors $colorsToSave -UsePSReadLine $usePSRL -UsePSStyle $usePSStyle -UseTerminalColors $useTermColors -UseLiveValidation $useLiveVal -UsePredictions $usePred
     }
 
     if (-not $Quiet) {
         $label = if ($isRandom) { "random -> '$($themeObj.Name)'" } else { "'$($themeObj.Name)'" }
-        Write-Output (Format-TgtLine -Text ("PowerShell TUI theme set to {0} ({1} mode)." -f $label, $resolvedMode) -ThemeObj $themeObj -Mode 'Char')
+        Write-Output (Format-TgtLine -Text ("PowerShell TUI theme set to {0} ({1}, {2} mode)." -f $label, $resolvedStyle, $resolvedMode) -ThemeObj $themeObj -Mode 'Char')
     }
 }
 
@@ -632,6 +990,7 @@ function Reset-TairyGreeneTheme {
         }
     }
 
+    script:Disable-TgtLiveValidation
     Reset-TgtTerminalColors
     $script:ActivePromptTheme = $null
 
@@ -779,6 +1138,7 @@ function Select-TairyGreeneTheme {
 }
 
 function script:Get-TgtHelpText {
+    script:Ensure-TgtThemesLoaded
     $flag = @(
         ' * * * * * * }OOOOOOOO0OOOOOOOOOOOOOOOOOOOOOOOO}',
         '  * * * * *  }=================================}',
@@ -1086,10 +1446,8 @@ function script:Set-TgtProfileHook {
     )
     $block = @(
         $script:ProfileStartMarker,
-        'if (Get-Module -ListAvailable -Name TairyGreeneText) {',
-        '    Import-Module TairyGreeneText -ErrorAction SilentlyContinue',
-        '    Set-TairyGreeneTheme -Quiet',
-        '}',
+        'Import-Module TairyGreeneText -ErrorAction SilentlyContinue',
+        'if (Get-Command Set-TairyGreeneTheme -ErrorAction SilentlyContinue) { Set-TairyGreeneTheme -Quiet }',
         $script:ProfileEndMarker
     ) -join "`r`n"
 
@@ -1277,6 +1635,10 @@ function Write-TairyGreeneText {
         [string]$Prompt,
 
         [Parameter()]
+        [ValidateSet('TwoLine', 'Compact')]
+        [string]$PromptStyle,
+
+        [Parameter()]
         [Alias('Reset')]
         [switch]$ResetPrompt,
 
@@ -1363,11 +1725,18 @@ function Write-TairyGreeneText {
             return
         }
         if ($PSBoundParameters.ContainsKey('Prompt')) {
-            if ($PSBoundParameters.ContainsKey('Mode')) {
-                Set-TairyGreeneTheme -Theme $Prompt -Mode $Mode -Quiet:$Quiet -NoTerminalColors:$NoTerminalColors
-            } else {
-                Set-TairyGreeneTheme -Theme $Prompt -Quiet:$Quiet -NoTerminalColors:$NoTerminalColors
+            $promptArgs = @{
+                Theme            = $Prompt
+                Quiet            = $Quiet
+                NoTerminalColors = $NoTerminalColors
             }
+            if ($PSBoundParameters.ContainsKey('Mode')) {
+                $promptArgs['Mode'] = $Mode
+            }
+            if ($PSBoundParameters.ContainsKey('PromptStyle')) {
+                $promptArgs['PromptStyle'] = $PromptStyle
+            }
+            Set-TairyGreeneTheme @promptArgs
             $script:TgtHandledAction = $true
             return
         }
@@ -1503,6 +1872,7 @@ New-Alias -Name 'Reset-TairyGreenePrompt' -Value 'Reset-TairyGreeneTheme' -Force
 
 $script:ThemeCompleter = {
     param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+    script:Ensure-TgtThemesLoaded
     $q = ''
     if ($null -ne $wordToComplete) {
         $q = $wordToComplete.Trim('"', "'").ToLowerInvariant()
@@ -1517,6 +1887,7 @@ $script:ThemeCompleter = {
 
 $script:PromptThemeCompleter = {
     param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
+    script:Ensure-TgtThemesLoaded
     $q = ''
     if ($null -ne $wordToComplete) {
         $q = $wordToComplete.Trim('"', "'").ToLowerInvariant()

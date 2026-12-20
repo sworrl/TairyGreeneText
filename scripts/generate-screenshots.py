@@ -178,37 +178,45 @@ def build_powershell_tui_png():
     def c256(idx, txt):
         return f"\x1b[38;5;{idx}m{txt}{RESET}"
 
-    prompt = colorize_tgt(r"PS C:\Projects\TGT>", "tairy greene")
+    prompt_top = (
+        f"{c256(c[0], '┌─ ')}\x1b[1;38;5;196m[ADMIN]{RESET} "
+        f"{c256(c[1], '~/Projects/')}\x1b[1;38;5;{c[0]}mTGT{RESET} "
+        f"{c256(c[2], '(main)')}"
+    )
+    prompt_bot = colorize_tgt("└─ PS>", "tairy greene")
     tq = '"tairy greene"'
     cmd1 = f"{c256(c[0], 'tgt')} {c256(c[1], '-Prompt')} {c256(c[2], tq)}"
     confirm = colorize_tgt(
-        "PowerShell TUI theme set to 'tairy greene' (Char mode).", "tairy greene"
+        "PowerShell TUI theme set to 'tairy greene' (TwoLine, Char mode).", "tairy greene"
     )
-    cmd2 = f"{c256(c[0], 'Get-ChildItem')} {c256(c[1], '-Name')}"
+    cmd2 = f"{c256(c[0], 'Get-ChildItem')} {c256(c[1], '-Name')} \x1b[38;5;244m# history prediction{RESET}"
+    cmd_bad = f"\x1b[38;5;196mnotacommand{RESET} foo"
 
     hdr_dir = c256(c[1], "    Directory: C:\\Projects\\TGT")
     tbl_hdr = c256(c[0], "Mode                 LastWriteTime         Length Name")
     tbl_bar = "----                 -------------         ------ ----"
 
     rows = [
-        ("d----         12/09/2026     16:10                ", c256(c[1], "docs")),
-        ("d----         12/09/2026     16:10                ", c256(c[1], "powershell")),
-        ("d----         12/09/2026     16:10                ", c256(c[1], "src")),
-        ("-a---         12/09/2026     16:10           3148 ", c256(c[3], "Cargo.toml")),
-        ("-a---         12/09/2026     16:10           9842 ", c256(c[0], "install.ps1")),
-        ("-a---         12/09/2026     16:10          11044 ", c256(c[0], "install.sh")),
-        ("-a---         12/09/2026     16:10           4210 ", c256(c[4], "README.md")),
-        ("-a---         12/09/2026     16:10          54272 ", c256(c[1], "tgt_core.dll")),
-        ("-a---         12/09/2026     16:10         567824 ", c256(c[3], "tgt.exe")),
-        ("-a---         12/09/2026     16:10          84120 ", c256(c[5], "themes.zip")),
+        ("d----         12/20/2026     16:22                ", c256(c[1], "docs")),
+        ("d----         12/20/2026     16:22                ", c256(c[1], "powershell")),
+        ("d----         12/20/2026     16:22                ", c256(c[1], "src")),
+        ("-a---         12/20/2026     16:22           3148 ", c256(c[3], "Cargo.toml")),
+        ("-a---         12/20/2026     16:22           9842 ", c256(c[0], "install.ps1")),
+        ("-a---         12/20/2026     16:22          11044 ", c256(c[0], "install.sh")),
+        ("-a---         12/20/2026     16:22           4210 ", c256(c[4], "README.md")),
+        ("-a---         12/20/2026     16:22          54272 ", c256(c[1], "tgt_core.dll")),
+        ("-a---         12/20/2026     16:22         567824 ", c256(c[3], "tgt.exe")),
     ]
 
     lines = [
-        "PowerShell 7.7.0",
-        f"{prompt} {cmd1}",
+        "PowerShell 7.7.1",
+        "Loading personal and system profiles took 278ms.",
+        prompt_top,
+        f"{prompt_bot} {cmd1}",
         confirm,
         "",
-        f"{prompt} {cmd2}",
+        prompt_top,
+        f"{prompt_bot} {cmd2}",
         "",
         hdr_dir,
         "",
@@ -216,7 +224,8 @@ def build_powershell_tui_png():
         tbl_bar,
     ] + [meta + name for meta, name in rows] + [
         "",
-        f"{prompt} ",
+        prompt_top,
+        f"{prompt_bot} {cmd_bad}",
     ]
 
     render_terminal_png(
@@ -256,7 +265,7 @@ def build_themes_showcase_png():
     ]
 
     lines = [
-        colorize_tgt("Tairy Greene Text v3.1.0 - 267 Themes (Core / States / Local Projects)", "tairy greene"),
+        colorize_tgt("Tairy Greene Text v3.2.0 - 267 Themes (Core / States / Local Projects)", "tairy greene"),
         "",
     ]
     for name in featured:
@@ -284,7 +293,7 @@ def build_theme_picker_png():
     selected = next(t for t in miku_themes if t["name"] == "hatsune miku")
 
     lines = [
-        colorize_tgt("Tairy Greene Text v3.1.0 - TUI Theme Picker", "hatsune miku"),
+        colorize_tgt("Tairy Greene Text v3.2.0 - TUI Theme Picker", "hatsune miku"),
         f"Category [Tab]: Project | Search: miku_ | Matches: {len(miku_themes)}",
         "Keys: Up/Down Move | Tab Category | Type Filter | Enter Apply | Esc Cancel",
         "-" * 78,

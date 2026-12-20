@@ -1,8 +1,8 @@
-# Tairy Greene Text (TGT) v3.1.0
+# Tairy Greene Text (TGT) v3.2.0
 
 Tairy Greene Text colorizes terminal text, piped output, files, and script output using 267 256-color ANSI themes (53 core themes, all 50 US states, and 164 project themes).
 
-v3.1.0 replaces the old Python script with two native implementations backed by one shared [themes.json](themes/themes.json) file: a PowerShell module for Windows PowerShell 5.1 and PowerShell 7, and a zero-dependency Rust CLI (`tgt`) for Linux and Windows.
+v3.2.0 replaces the old Python script with two native implementations backed by one shared [themes.json](themes/themes.json) file: a PowerShell module for Windows PowerShell 5.1 and PowerShell 7, and a zero-dependency Rust CLI (`tgt`) for Linux and Windows.
 
 ## Install
 
@@ -63,7 +63,12 @@ tgt -Browse
 tgt -ResetPrompt
 ```
 
-By default `install.ps1` adds a profile block to `$PROFILE` that themes your `PS ...>` prompt, `PSReadLine` typing/syntax colors, PowerShell 7 `$PSStyle` output (including `$PSStyle.FileInfo.Extension` file types like `.dll`, `.ps1`, `.rs`, `.json`), and terminal foreground/background/cursor via OSC 10/11/12 (pass `-NoTerminalColors` if you want to keep your stock terminal background/foreground).
+By default `install.ps1` adds a fast profile hook to `$PROFILE` (lazy-loads `themes.json` and skips Roslyn `Add-Type` on PowerShell 7) that enables:
+
+- **2-line stylized directory prompt** (`TwoLine` default, `-PromptStyle Compact` for single-line): top line shows the directory (`~` for `$HOME`, bold leaf folder), an `[ADMIN]` badge when elevated, the git branch read straight from `.git/HEAD` (no `git.exe` spawn), and `[exit <code>]` if the previous command failed.
+- **Live command validation (`zsh-syntax-highlighting` / `fish` style)**: cached `Get-Command` / path lookup turns unknown commands red as you press Space/Backspace and keeps valid commands in the active theme color. Pass `-NoLiveValidation` to turn it off.
+- **Inline history autosuggestions (`zsh-autosuggestions` style)**: enables `PSReadLine` `History` predictions in `InlineView` on PSReadLine 2.1+ (pass `-NoPredictions` to turn it off).
+- **Theme colors across the whole TUI**: `PSReadLine` syntax tokens, PowerShell 7 `$PSStyle` output and `$PSStyle.FileInfo.Extension` file types (`.dll`, `.ps1`, `.rs`, `.json`, etc.), and OSC 10/11/12 terminal foreground/background/cursor tinting (pass `-NoTerminalColors` to keep stock terminal colors).
 
 Exported PowerShell commands:
 
